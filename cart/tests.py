@@ -89,3 +89,20 @@ class CartBugfixTests(TestCase):
         cart.add(self.product, quantity=2)
         Product.objects.filter(id=self.product.id).update(price=Decimal("600.00"))
         self.assertEqual(cart.get_subtotal(), Decimal("1200.00"))
+
+    def test_coupon_discount_is_rounded_to_paise(self):
+        now = timezone.now()
+        coupon = Coupon.objects.create(
+            code="ROUND10",
+            valid_from=now - timedelta(days=1),
+            valid_to=now + timedelta(days=1),
+            discount=10,
+        )
+        Product.objects.filter(id=self.product.id).update(price=Decimal("6897.00"), stock=5)
+        session = self.client.session
+        session["coupon_id"] = coupon.id
+        session.save()
+        cart = self._cart()
+        cart.add(self.product, quantity=1)
+        self.assertEqual(str(cart.get_discount()), "689.70")
+        self.assertEqual(str(cart.get_total_price()), "6207.30")

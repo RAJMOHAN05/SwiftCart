@@ -64,8 +64,10 @@ class OrderFeatureTests(TestCase):
                     "transaction_reference": "",
                 },
             )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(Order.objects.count(), 1)
+        order = Order.objects.get()
+        self.assertRedirects(response, reverse("orders:order_confirmed", args=[order.id]))
+        confirmed = self.client.get(reverse("orders:order_confirmed", args=[order.id]))
+        self.assertContains(confirmed, order.tracking_number)
         self.assertEqual(OrderItem.objects.count(), 1)
         self.assertEqual(len(mail.outbox), 1)
         self.assertTrue(Notification.objects.filter(user=self.user).exists())
@@ -90,8 +92,8 @@ class OrderFeatureTests(TestCase):
                     "transaction_reference": utr,
                 },
             )
-        self.assertEqual(response.status_code, 200)
         order = Order.objects.get()
+        self.assertRedirects(response, reverse("orders:order_confirmed", args=[order.id]))
         self.assertEqual(order.payment_method, "upi")
         self.assertEqual(order.transaction_reference, utr)
 
@@ -194,3 +196,79 @@ class CheckoutStockTests(TestCase):
     def test_checkout_page_shows_configured_upi_id(self):
         response = self.client.get(reverse("orders:order_create"))
         self.assertContains(response, "shop@testbank")
+
+
+class OrderConfirmedAccessTests(TestCase):
+    def test_confirmation_page_is_private(self):
+        owner = User.objects.create_user("owner", password="StrongPass123")
+        other = User.objects.create_user("other", password="StrongPass123")
+        order = Order.objects.create(
+            user=owner, full_name="Owner", email="o@example.com", phone="9000000000",
+            address="1 Street", city="Kolkata", postal_code="700001",
+        )
+        self.client.force_login(other)
+        response = self.client.get(reverse("orders:order_confirmed", args=[order.id]))
+        self.assertEqual(response.status_code, 404)
+
+
+class FirstOrderCouponTests(TestCase):
+    def setUp(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from cart.models import Coupon
+
+        now = timezone.now()
+        self.coupon = Coupon.objects.create(
+            code="FIRST10", discount=10, first_order_only=True,
+            valid_from=now - timedelta(days=1), valid_to=now + timedelta(days=1),
+        )
+        category = Category.objects.create(name="Audio", slug="audio")
+        self.product = Product.objects.create(
+            category=category, name="Speaker", slug="speaker", price=Decimal("500.00"), stock=5,
+        )
+        self.user = User.objects.create_user("shopper", password="StrongPass123")
+        self.client.force_login(self.user)
+        self.client.post(reverse("cart:cart_add", args=[self.product.id]), {"quantity": 1, "override": False})
+
+    def _place_previous_order(self):
+        Order.objects.create(
+            user=self.user, full_name="Shopper", email="s@example.com", phone="9000000000",
+            address="1 Street", city="Kolkata", postal_code="700001",
+        )
+
+    def test_new_customer_can_apply_first_order_coupon(self):
+        self.client.post(reverse("cart:coupon_apply"), {"code": "first10"})
+        self.assertEqual(self.client.session["coupon_id"], self.coupon.id)
+
+    def test_returning_customer_cannot_apply_it(self):
+        self._place_previous_order()
+        response = self.client.post(reverse("cart:coupon_apply"), {"code": "FIRST10"}, follow=True)
+        self.assertContains(response, "only for your first order")
+        self.assertIsNone(self.client.session.get("coupon_id"))
+
+    def test_checkout_removes_coupon_applied_before_a_previous_order(self):
+        self.client.post(reverse("cart:coupon_apply"), {"code": "FIRST10"})
+        self._place_previous_order()
+        response = self.client.get(reverse("orders:order_create"))
+        self.assertRedirects(response, reverse("cart:cart_detail"))
+        self.assertIsNone(self.client.session.get("coupon_id"))
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class OrderStatusWordingTests(TestCase):
+    def test_status_email_and_chat_use_natural_wording(self):
+        user = User.objects.create_user("reader", password="StrongPass123")
+        order = Order.objects.create(
+            user=user, full_name="Reader", email="r@example.com", phone="9000000000",
+            address="1 Street", city="Kolkata", postal_code="700001",
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            order.status = "shipped"
+            order.save()
+        self.assertEqual(mail.outbox[-1].body.splitlines()[2], f"Your SwiftCart order #{order.id} has shipped.")
+        self.assertIn("Your order has shipped", mail.outbox[-1].alternatives[0][0])
+
+        self.client.force_login(user)
+        response = self.client.post(reverse("support:chat_api"), {"message": "Where is my order?"})
+        reply = response.json()["messages"][-1]["body"]
+        self.assertIn(f"Your latest order #{order.id} has shipped.", reply)

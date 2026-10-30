@@ -207,6 +207,17 @@
                     badge.textContent = data.count;
                     badge.hidden = data.count === 0;
                 }
+                // On the wishlist page an unsaved product leaves the list right away.
+                const wishlistGrid = form.closest("[data-wishlist-page]");
+                if (wishlistGrid && !data.active) {
+                    form.closest("[data-wishlist-page] > *")?.remove();
+                    const countLabel = document.querySelector("[data-wishlist-count]");
+                    if (countLabel) countLabel.textContent = `${data.count} saved`;
+                    const emptyTemplate = document.getElementById("wishlistEmptyTemplate");
+                    if (!wishlistGrid.children.length && emptyTemplate) {
+                        wishlistGrid.append(emptyTemplate.content.cloneNode(true));
+                    }
+                }
                 showToast(data.message);
             } catch (error) {
                 showToast(error.message || "Could not update wishlist.");

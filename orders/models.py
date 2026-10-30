@@ -52,6 +52,20 @@ class Order(models.Model):
     def get_total_cost(self):
         return self.total
 
+    STATUS_PHRASES = {
+        "placed": "has been placed",
+        "confirmed": "is confirmed",
+        "packed": "is packed and ready to ship",
+        "shipped": "has shipped",
+        "delivered": "has been delivered",
+        "cancelled": "was cancelled",
+    }
+
+    @property
+    def status_phrase(self):
+        """Reads naturally after "Your order": "Your order has shipped"."""
+        return self.STATUS_PHRASES.get(self.status, f"is {self.get_status_display().lower()}")
+
     def save(self, *args, **kwargs):
         if not self.tracking_number:
             self.tracking_number = f"SWC{uuid.uuid4().hex[:12].upper()}"

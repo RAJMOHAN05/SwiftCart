@@ -8,6 +8,7 @@ from django.db.models import Avg, Count, FloatField, OuterRef, Q, Subquery, Valu
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from cart.forms import CartAddProductForm
@@ -305,7 +306,7 @@ def notifications_api(request):
                     "message": item.message,
                     "icon": item.icon,
                     "url": item.url,
-                    "created_at": item.created_at.strftime("%d %b, %I:%M %p"),
+                    "created_at": timezone.localtime(item.created_at).strftime("%d %b, %I:%M %p"),
                     "is_read": item.is_read,
                 }
                 for item in items

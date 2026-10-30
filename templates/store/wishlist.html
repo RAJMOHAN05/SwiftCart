@@ -4,18 +4,19 @@
 <section class="sk-page-head">
     <div class="sk-container">
         <nav class="sk-crumbs" aria-label="Breadcrumb"><a href="{% url 'store:home' %}">Home</a><i class="bi bi-chevron-right"></i><span>Wishlist</span></nav>
-        <div class="sk-title-row"><h1 class="sk-h2">My wishlist</h1><span class="sk-count-label">{{ items|length }} saved</span></div>
+        <div class="sk-title-row"><h1 class="sk-h2">My wishlist</h1><span class="sk-count-label" data-wishlist-count>{{ items|length }} saved</span></div>
     </div>
 </section>
 <section class="sk-section" style="padding-top: 24px">
     <div class="sk-container">
-        <div class="sk-grid">
+        <div class="sk-grid" data-wishlist-page>
             {% for item in items %}
             <div>{% with product=item.product %}{% include "store/_product_card.html" %}{% endwith %}</div>
             {% empty %}
-            <div class="sk-empty"><i class="bi bi-heart"></i><h2>Your wishlist is empty</h2><p>Tap the heart on any product to save it here.</p><a class="sk-btn sk-btn--accent" href="{% url 'store:product_list' %}">Explore products</a></div>
+            {% include "store/_wishlist_empty.html" %}
             {% endfor %}
         </div>
+        <template id="wishlistEmptyTemplate">{% include "store/_wishlist_empty.html" %}</template>
     </div>
 </section>
 {% endblock %}

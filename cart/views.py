@@ -56,7 +56,9 @@ def coupon_apply(request):
             valid_to__gte=now,
             active=True,
         ).first()
-        if coupon:
+        if coupon and not coupon.is_available_to(request.user):
+            messages.error(request, f"{coupon.code} is only for your first order.")
+        elif coupon:
             request.session[settings.CART_COUPON_ID] = coupon.id
             messages.success(request, f"Coupon {coupon.code} applied.")
         else:

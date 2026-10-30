@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from django.conf import settings
 from django.utils import timezone
 from store.models import Product
@@ -86,7 +86,9 @@ class Cart:
 
     def get_discount(self):
         if self.coupon:
-            return (self.coupon.discount / Decimal(100)) * self.get_subtotal()
+            # Round to paise so totals and emails never show amounts like 6207.300.
+            discount = (self.coupon.discount / Decimal(100)) * self.get_subtotal()
+            return discount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         return Decimal(0)
 
     def get_total_price(self):

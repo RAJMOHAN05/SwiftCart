@@ -31,7 +31,7 @@
             <form method="post" action="{% url 'support:close' active.id %}">{% csrf_token %}<button class="sk-btn sk-btn--sm" type="submit"><i class="bi bi-check2-circle"></i> Close</button></form>
         </div>
         <div class="sk-thread">
-            {% for message in active.messages.all %}
+            {% for message in thread %}
             <div class="sk-bubble sk-bubble--{{ message.sender }}"><strong>{{ message.get_sender_display }}</strong><p>{{ message.body }}</p><small>{{ message.created_at|date:"d M, h:i A" }}</small></div>
             {% empty %}<p class="sk-muted">No messages yet.</p>{% endfor %}
         </div>

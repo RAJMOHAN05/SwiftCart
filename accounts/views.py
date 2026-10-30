@@ -180,7 +180,7 @@ def sales_report(request):
                 ]
             )
         writer.writerow([])
-        writer.writerow(["TOTAL REVENUE", "", "", "", "", "", "", "", "", "", revenue, ""])
+        writer.writerow(["TOTAL REVENUE", "", "", "", "", "", "", "", "", "", f"{revenue:.2f}", ""])
         return response
 
     return render(

@@ -2,6 +2,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Prefetch
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
 
@@ -45,7 +46,7 @@ def _assistant_answer(request, message):
             order = request.user.orders.first()
             if order:
                 return (
-                    f"Your latest order #{order.id} is {order.get_status_display().lower()}. "
+                    f"Your latest order #{order.id} {order.status_phrase}. "
                     f"Tracking ID: {order.tracking_number}. Open My Orders for the full timeline."
                 )
         return "Log in and open My Orders to see the live tracking timeline for every purchase."
@@ -77,7 +78,7 @@ def _serialize_messages(conversation):
             "sender": message.sender,
             "sender_label": message.get_sender_display(),
             "body": message.body,
-            "created_at": message.created_at.strftime("%I:%M %p"),
+            "created_at": timezone.localtime(message.created_at).strftime("%I:%M %p"),
         }
         for message in conversation.messages.all().order_by("-created_at")[:50][::-1]
     ]
@@ -131,7 +132,11 @@ def support_inbox(request):
     return render(
         request,
         "support/inbox.html",
-        {"conversations": conversations, "active": active},
+        {
+            "conversations": conversations,
+            "active": active,
+            "thread": active.messages.order_by("created_at") if active else [],
+        },
     )
 
 

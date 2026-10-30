@@ -28,6 +28,12 @@ def order_create(request):
     if len(cart) == 0:
         return render(request, "orders/empty_cart.html")
 
+    # A first-order coupon may have been applied while logged out; check it again here.
+    if cart.coupon and not cart.coupon.is_available_to(request.user):
+        messages.error(request, f"{cart.coupon.code} is only for your first order, so it was removed.")
+        request.session.pop(settings.CART_COUPON_ID, None)
+        return redirect("cart:cart_detail")
+
     if request.method == "POST":
         form = OrderCreateForm(request.POST)
         if form.is_valid():
@@ -75,7 +81,8 @@ def order_create(request):
             )
             transaction.on_commit(lambda: send_order_confirmation(order, request))
             cart.clear()
-            return render(request, "orders/created.html", {"order": order})
+            # Redirect so a page refresh never re-submits the checkout form.
+            return redirect("orders:order_confirmed", order_id=order.id)
     else:
         form = OrderCreateForm(
             initial={"email": request.user.email, "payment_method": "cod"}
@@ -86,6 +93,12 @@ def order_create(request):
         "orders/create.html",
         {"cart": cart, "form": form, "upi_id": settings.UPI_ID},
     )
+
+
+@login_required
+def order_confirmed(request, order_id):
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+    return render(request, "orders/created.html", {"order": order})
 
 
 @login_required

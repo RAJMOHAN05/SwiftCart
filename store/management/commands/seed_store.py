@@ -361,6 +361,7 @@ class Command(BaseCommand):
                 "valid_to": now + timedelta(days=365),
                 "discount": 10,
                 "active": True,
+                "first_order_only": True,
             },
         )
 
