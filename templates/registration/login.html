@@ -1,19 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Login | SwiftCart{% endblock %}
 {% block content %}
-<section class="auth-section">
-    <div class="auth-shell">
-        <div class="auth-copy">
-            <span class="eyebrow">Welcome back</span>
-            <h1>Your premium store, ready when you are.</h1>
-            <p>Log in to access saved products, recent orders and personalised shopping tools.</p>
-        </div>
-        <div class="auth-card">
-            <h2>Login</h2>
-            <p>Use your SwiftCart account details.</p>
-            <form method="post">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button>Login securely</button></form>
-            <small>New here? <a href="{% url 'accounts:register' %}">Create account</a></small>
-        </div>
+<section class="sk-container sk-auth">
+    <div class="sk-auth-copy">
+        <span class="sk-sticker">Welcome back</span>
+        <h1 class="sk-h1">Good to see<br><em style="font-style: normal; color: var(--sk-accent)">you again.</em></h1>
+        <p>Log in to see your orders, saved products and personal picks.</p>
+    </div>
+    <div class="sk-card sk-auth-card">
+        <h2>Log in</h2>
+        <p>Use your SwiftCart account details.</p>
+        <form method="post">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" type="submit">Log in</button></form>
+        <span class="sk-auth-foot">New here? <a href="{% url 'accounts:register' %}">Create an account</a></span>
     </div>
 </section>
 {% endblock %}

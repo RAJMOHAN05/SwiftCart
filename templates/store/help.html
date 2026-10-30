@@ -1,32 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Help &amp; support | SwiftCart{% endblock %}
 {% block content %}
-<section class="page-hero compact"><div class="container"><span class="section-kicker">Customer care</span><h1>Help &amp; support</h1><p>Delivery, returns and payments in one place.</p></div></section>
-<section class="section-space">
-<div class="container help-layout">
-    <nav class="help-nav" aria-label="Help topics">
-        <a href="#delivery"><i class="bi bi-truck"></i> Delivery</a>
-        <a href="#returns"><i class="bi bi-arrow-repeat"></i> Returns</a>
-        <a href="#payments"><i class="bi bi-credit-card"></i> Payments</a>
-        <a href="#contact"><i class="bi bi-headset"></i> Contact us</a>
+<section class="sk-page-head">
+    <div class="sk-container">
+        <nav class="sk-crumbs" aria-label="Breadcrumb"><a href="{% url 'store:home' %}">Home</a><i class="bi bi-chevron-right"></i><span>Help</span></nav>
+        <div class="sk-title-row"><h1 class="sk-h2">Help &amp; support</h1><span class="sk-count-label">Delivery, returns and payments in one place</span></div>
+    </div>
+</section>
+<section class="sk-section" style="padding-top: 24px">
+<div class="sk-container sk-help">
+    <nav class="sk-help-nav" aria-label="Help topics">
+        <a class="sk-chip" href="#delivery"><i class="bi bi-truck"></i> Delivery</a>
+        <a class="sk-chip" href="#returns"><i class="bi bi-arrow-repeat"></i> Returns</a>
+        <a class="sk-chip" href="#payments"><i class="bi bi-credit-card"></i> Payments</a>
+        <a class="sk-chip" href="#contact"><i class="bi bi-headset"></i> Contact us</a>
     </nav>
-    <div class="help-topics">
-        <article class="help-card" id="delivery">
+    <div class="sk-help-topics">
+        <article class="sk-card sk-help-card" id="delivery">
             <h2><i class="bi bi-truck"></i> Delivery information</h2>
             <ul>
                 <li>Delivery is free on orders above ₹999.</li>
                 <li>Every order gets a tracking ID and an estimated delivery date, usually within 5 days of ordering.</li>
-                <li>Follow each step — confirmed, packed, shipped and delivered — under <a href="{% url 'orders:order_history' %}">My orders</a>. We also send an email and an alert when the status changes.</li>
+                <li>Follow each step (confirmed, packed, shipped and delivered) under <a href="{% url 'orders:order_history' %}">My orders</a>. We also send an email and an alert when the status changes.</li>
             </ul>
         </article>
-        <article class="help-card" id="returns">
+        <article class="sk-card sk-help-card" id="returns">
             <h2><i class="bi bi-arrow-repeat"></i> Return policy</h2>
             <ul>
                 <li>Unused products can be returned in their original packaging.</li>
                 <li>To start a return, message support with your order number and a support agent will help you.</li>
             </ul>
         </article>
-        <article class="help-card" id="payments">
+        <article class="sk-card sk-help-card" id="payments">
             <h2><i class="bi bi-credit-card"></i> Payments</h2>
             <ul>
                 <li>Pay with Cash on Delivery or UPI at checkout.</li>
@@ -34,10 +39,10 @@
                 <li>Never share your UPI PIN. SwiftCart will never ask for it.</li>
             </ul>
         </article>
-        <article class="help-card" id="contact">
+        <article class="sk-card sk-help-card" id="contact">
             <h2><i class="bi bi-headset"></i> Contact us</h2>
             <p>Chat with our assistant and support team, or email <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
-            <button class="help-chat-button" type="button" data-open-chat><i class="bi bi-chat-dots"></i> Start a chat</button>
+            <button class="sk-btn sk-btn--accent" type="button" data-open-chat><i class="bi bi-chat-dots"></i> Start a chat</button>
         </article>
     </div>
 </div>

@@ -1,30 +1,32 @@
-<article class="premium-product-card h-100">
- <div class="product-media">
-  <div class="product-labels">{% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% endif %}{% if product.discount_percentage %}<span class="discount-badge">-{{ product.discount_percentage }}%</span>{% endif %}</div>
-  <a class="product-image-link" href="{{ product.get_absolute_url }}" aria-label="View {{ product.name }}">{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" decoding="async">{% else %}<div class="image-fallback">🛍️</div>{% endif %}</a>
+<article class="sk-product">
+ <div class="sk-product-media">
+  <a href="{{ product.get_absolute_url }}" aria-label="View {{ product.name }}">{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" decoding="async">{% else %}<span class="sk-product-fallback" aria-hidden="true">{{ product.category.icon }}</span>{% endif %}</a>
+  {% if product.discount_percentage %}<span class="sk-product-off">−{{ product.discount_percentage }}%</span>{% endif %}
+  {% if product.badge %}<span class="sk-product-badge">{{ product.badge }}</span>{% endif %}
   {% if user.is_authenticated %}
   <form method="post" action="{% url 'store:toggle_wishlist' product.id %}" class="wishlist-button-form js-wishlist-form" data-product-id="{{ product.id }}">
    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-   <button class="wishlist-button {% if product.id in wishlist_product_ids %}active{% endif %}" type="submit" aria-label="Toggle {{ product.name }} in wishlist" aria-pressed="{% if product.id in wishlist_product_ids %}true{% else %}false{% endif %}"><i class="bi {% if product.id in wishlist_product_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i></button>
+   <button class="wishlist-button {% if product.id in wishlist_product_ids %}active{% endif %}" type="submit" aria-label="Save {{ product.name }} to wishlist" aria-pressed="{% if product.id in wishlist_product_ids %}true{% else %}false{% endif %}"><i class="bi {% if product.id in wishlist_product_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i></button>
   </form>
   {% else %}
-  <a class="wishlist-button" href="{% url 'login' %}?next={{ request.path }}" aria-label="Log in to save {{ product.name }}"><i class="bi bi-heart"></i></a>
+  <span class="sk-wish"><a class="wishlist-button" href="{% url 'login' %}?next={{ request.path }}" aria-label="Log in to save {{ product.name }}"><i class="bi bi-heart"></i></a></span>
   {% endif %}
-  {% if product.in_stock %}
- <form method="post" action="{% url 'cart:cart_add' product.id %}" class="card-cart-form">
-  {% csrf_token %}<input type="hidden" name="quantity" value="1"><input type="hidden" name="override" value="">
-  <button class="card-cart-button" type="submit" aria-label="Add {{ product.name }} to cart"><i class="bi bi-bag-plus"></i> Add to cart</button>
- </form>
- {% else %}
- <a class="quick-view-link" href="{{ product.get_absolute_url }}"><i class="bi bi-eye"></i> Quick view</a>
- {% endif %}
  </div>
- <div class="product-card-body">
-  <div class="product-meta-row"><span class="product-category">{{ product.category.name }}</span><span class="stock-dot {% if not product.in_stock %}out{% endif %}"><i></i> {% if product.in_stock %}In stock{% else %}Sold out{% endif %}</span></div>
-  <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
-  {% if product.review_count %}<div class="rating-row"><span class="stars">★</span><strong>{{ product.average_rating }}</strong><small>({{ product.review_count }} review{{ product.review_count|pluralize }})</small></div>{% endif %}
-  {% if product.recommendation_reason %}<div class="ai-reason"><i class="bi bi-stars"></i> {{ product.recommendation_reason }}</div>{% endif %}
-  <p>{{ product.short_description|default:product.description|truncatewords:12 }}</p>
-  <div class="product-card-bottom"><div class="price-row"><strong>₹{{ product.price|floatformat:"-2g" }}</strong>{% if product.original_price %}<del>₹{{ product.original_price|floatformat:"-2g" }}</del>{% endif %}</div><a class="product-button" href="{{ product.get_absolute_url }}" aria-label="View {{ product.name }}"><span>View</span><i class="bi bi-arrow-up-right"></i></a></div>
+ <div class="sk-product-body">
+  <div class="sk-product-meta"><span>{{ product.category.name }}</span><span class="sk-stock {% if not product.in_stock %}out{% endif %}">{% if product.in_stock %}In stock{% else %}Sold out{% endif %}</span></div>
+  <h3 class="sk-product-name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+  {% if product.review_count %}<div class="sk-product-rating"><span aria-hidden="true">★</span> {{ product.average_rating }} <span class="sk-muted">({{ product.review_count }} review{{ product.review_count|pluralize }})</span></div>{% endif %}
+  {% if product.recommendation_reason %}<div class="sk-product-reason"><i class="bi bi-stars"></i> {{ product.recommendation_reason }}</div>{% endif %}
+  <div class="sk-price"><strong>₹{{ product.price|floatformat:"-2g" }}</strong>{% if product.original_price %}<del>₹{{ product.original_price|floatformat:"-2g" }}</del>{% endif %}</div>
+  <div class="sk-product-actions">
+   {% if product.in_stock %}
+   <form method="post" action="{% url 'cart:cart_add' product.id %}">
+    {% csrf_token %}<input type="hidden" name="quantity" value="1"><input type="hidden" name="override" value="">
+    <button class="sk-btn sk-btn--accent sk-btn--sm sk-btn--block" type="submit" aria-label="Add {{ product.name }} to cart"><i class="bi bi-bag-plus"></i> Add to cart</button>
+   </form>
+   {% else %}
+   <a class="sk-btn sk-btn--sm sk-btn--block" href="{{ product.get_absolute_url }}">View details</a>
+   {% endif %}
+  </div>
  </div>
 </article>

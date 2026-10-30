@@ -3,181 +3,92 @@
 {% block title %}Checkout | SwiftCart{% endblock %}
 
 {% block content %}
-<section class="page-hero compact checkout-hero">
-    <div class="container">
-        <span class="section-kicker">Secure checkout</span>
-        <h1>Complete your order</h1>
-        <p>Add your delivery details and choose how you would like to pay.</p>
+<section class="sk-page-head">
+    <div class="sk-container">
+        <nav class="sk-crumbs" aria-label="Breadcrumb"><a href="{% url 'cart:cart_detail' %}">Cart</a><i class="bi bi-chevron-right"></i><span>Checkout</span></nav>
+        <div class="sk-title-row"><h1 class="sk-h2">Checkout</h1><span class="sk-count-label"><i class="bi bi-lock"></i> Secure</span></div>
     </div>
 </section>
 
-<section class="section-space checkout-page">
-    <div class="container">
-        <form method="post" class="checkout-layout" id="checkoutForm">
+<section class="sk-section" style="padding-top: 24px">
+    <div class="sk-container">
+        <form method="post" class="sk-split" id="checkoutForm">
             {% csrf_token %}
-
-            <div class="checkout-main">
-                <section class="checkout-panel">
-                    <div class="checkout-panel-heading">
-                        <span class="step-number">1</span>
-                        <div>
-                            <h2>Delivery information</h2>
-                            <p>Enter the address where your order should be delivered.</p>
-                        </div>
+            <div>
+                <section class="sk-card sk-step">
+                    <div class="sk-step-head">
+                        <span class="sk-step-num">1</span>
+                        <div><h2>Delivery details</h2><p>Where should we send your order?</p></div>
                     </div>
-
-                    {% if form.non_field_errors %}
-                        <div class="checkout-error">{{ form.non_field_errors }}</div>
-                    {% endif %}
-
-                    <div class="checkout-fields">
+                    {% if form.non_field_errors %}<div class="sk-error-box">{{ form.non_field_errors|striptags }}</div>{% endif %}
+                    <div class="sk-fields">
                         {% for field in form %}
-                            {% if field.name != "payment_method" and field.name != "transaction_reference" %}
-                            <div class="checkout-field {% if field.name == 'address' %}field-wide{% endif %}">
-                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                                {{ field }}
-                                {% if field.errors %}
-                                    <div class="field-error">{{ field.errors|striptags }}</div>
-                                {% endif %}
-                            </div>
-                            {% endif %}
+                        {% if field.name != "payment_method" and field.name != "transaction_reference" %}
+                        <label class="sk-field {% if field.name == 'address' %}sk-wide{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}
+                            {{ field }}
+                            {% if field.errors %}<span class="sk-error">{{ field.errors|striptags }}</span>{% endif %}
+                        </label>
+                        {% endif %}
                         {% endfor %}
                     </div>
                 </section>
 
-                <section class="checkout-panel payment-section">
-                    <div class="checkout-panel-heading">
-                        <span class="step-number">2</span>
-                        <div>
-                            <h2>Payment method</h2>
-                            <p>Select Cash on Delivery or pay securely through any UPI app.</p>
-                        </div>
+                <section class="sk-card sk-step">
+                    <div class="sk-step-head">
+                        <span class="sk-step-num">2</span>
+                        <div><h2>Payment</h2><p>Cash on Delivery, or pay with any UPI app.</p></div>
                     </div>
-
-                    <div class="payment-choice-grid">
-                        <label class="payment-choice active" data-payment-card="cod">
+                    <div class="sk-pay-options">
+                        <label class="sk-pay active" data-payment-card="cod">
                             <input type="radio" name="payment_method" value="cod" {% if form.payment_method.value != "upi" %}checked{% endif %}>
-                            <span class="payment-choice-icon"><i class="bi bi-cash-stack"></i></span>
-                            <span class="payment-choice-copy">
-                                <strong>Cash on Delivery</strong>
-                                <small>Pay when your order reaches you.</small>
-                            </span>
-                            <span class="payment-check"><i class="bi bi-check-lg"></i></span>
+                            <span class="sk-pay-icon"><i class="bi bi-cash-stack"></i></span>
+                            <span><strong>Cash on Delivery</strong><small>Pay when your order arrives.</small></span>
                         </label>
-
-                        <label class="payment-choice" data-payment-card="upi">
+                        <label class="sk-pay" data-payment-card="upi">
                             <input type="radio" name="payment_method" value="upi" {% if form.payment_method.value == "upi" %}checked{% endif %}>
-                            <span class="payment-choice-icon upi-icon">UPI</span>
-                            <span class="payment-choice-copy">
-                                <strong>UPI Payment</strong>
-                                <small>Use Google Pay, PhonePe, Paytm, BHIM or any UPI app.</small>
-                            </span>
-                            <span class="payment-check"><i class="bi bi-check-lg"></i></span>
+                            <span class="sk-pay-icon">UPI</span>
+                            <span><strong>UPI payment</strong><small>Google Pay, PhonePe, Paytm, BHIM and more.</small></span>
                         </label>
                     </div>
 
-                    <div class="upi-payment-panel" id="upiPaymentPanel" hidden>
-                        <div class="upi-qr-wrap">
-                            <div class="qr-frame">
-                                <img src="{% static 'images/swiftcart-upi-qr.png' %}" alt="SwiftCart UPI payment QR code">
+                    <div class="sk-upi" id="upiPaymentPanel" hidden>
+                        <div class="sk-qr"><img src="{% static 'images/swiftcart-upi-qr.png' %}" alt="SwiftCart UPI payment QR code"></div>
+                        <div>
+                            <h3 class="sk-h3">Pay using any UPI app</h3>
+                            <div class="sk-upi-id">
+                                <div><small>UPI ID</small><strong id="upiIdText">{{ upi_id }}</strong></div>
+                                <button class="sk-btn sk-btn--sm" type="button" id="copyUpiButton"><i class="bi bi-copy"></i> Copy</button>
                             </div>
-                            <span class="scan-badge"><i class="bi bi-qr-code-scan"></i> Scan &amp; Pay</span>
-                        </div>
-
-                        <div class="upi-payment-details">
-                            <span class="upi-kicker">SwiftCart UPI</span>
-                            <h3>Pay using any UPI app</h3>
-                            <p>Scan the QR code, enter the order amount shown in the summary, and complete the payment.</p>
-
-                            <div class="upi-id-box">
-                                <div>
-                                    <small>UPI ID</small>
-                                    <strong id="upiIdText">{{ upi_id }}</strong>
-                                </div>
-                                <button type="button" id="copyUpiButton">
-                                    <i class="bi bi-copy"></i>
-                                    <span>Copy</span>
-                                </button>
-                            </div>
-
-                            <div class="upi-instructions">
-                                <div><span>1</span><p>Open your preferred UPI application.</p></div>
-                                <div><span>2</span><p>Scan the QR or use the UPI ID above.</p></div>
-                                <div><span>3</span><p>Pay exactly <strong>₹{{ cart.get_total_price|floatformat:2 }}</strong>.</p></div>
-                            </div>
-
-                            <label class="transaction-field">
-                                <span>Transaction reference <small>(required after UPI payment)</small></span>
+                            <ol>
+                                <li>Open your UPI app.</li>
+                                <li>Scan the QR or use the UPI ID above.</li>
+                                <li>Pay exactly <strong>₹{{ cart.get_total_price|floatformat:"2g" }}</strong>.</li>
+                            </ol>
+                            <label class="sk-field">Transaction reference (after paying)
                                 <input type="text" name="transaction_reference" value="{{ form.transaction_reference.value|default:'' }}" placeholder="Example: 426718390245">
-                                {% if form.transaction_reference.errors %}<span class="field-error">{{ form.transaction_reference.errors|striptags }}</span>{% endif %}
+                                {% if form.transaction_reference.errors %}<span class="sk-error">{{ form.transaction_reference.errors|striptags }}</span>{% endif %}
                             </label>
-
-                            <div class="upi-security-note">
-                                <i class="bi bi-shield-check"></i>
-                                <span>Never share your UPI PIN with anyone. SwiftCart will never ask for it.</span>
-                            </div>
+                            <p class="sk-note"><i class="bi bi-shield-check"></i> Never share your UPI PIN. SwiftCart will never ask for it.</p>
                         </div>
                     </div>
                 </section>
             </div>
 
-            <aside class="order-summary checkout-summary">
-                <div class="summary-heading">
-                    <div>
-                        <span class="section-kicker">Your cart</span>
-                        <h2>Order summary</h2>
-                    </div>
-                    <span class="summary-count">{{ cart|length }} item{{ cart|length|pluralize }}</span>
+            <aside class="sk-card sk-summary sk-aside">
+                <h2>Order summary</h2>
+                {% for item in cart %}
+                <div class="sk-checkout-item">
+                    <span class="sk-thumb">{% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="">{% else %}<i class="bi bi-box-seam"></i>{% endif %}<b>{{ item.quantity }}</b></span>
+                    <span><strong>{{ item.product.name }}</strong><small>₹{{ item.price|floatformat:"-2g" }} each</small></span>
+                    <strong>₹{{ item.total_price|floatformat:"-2g" }}</strong>
                 </div>
-
-                <div class="summary-products">
-                    {% for item in cart %}
-                        <div class="checkout-item">
-                            <div class="checkout-item-image">
-                                {% if item.product.image_url %}
-                                    <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
-                                {% else %}
-                                    <i class="bi bi-box-seam"></i>
-                                {% endif %}
-                                <span>{{ item.quantity }}</span>
-                            </div>
-                            <div class="checkout-item-copy">
-                                <strong>{{ item.product.name }}</strong>
-                                <small>₹{{ item.price }} each</small>
-                            </div>
-                            <strong class="checkout-item-price">₹{{ item.total_price }}</strong>
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <div class="summary-calculation">
-                    <div class="summary-row">
-                        <span>Subtotal</span>
-                        <strong>₹{{ cart.get_subtotal|floatformat:2 }}</strong>
-                    </div>
-                    <div class="summary-row">
-                        <span>Discount</span>
-                        <strong class="discount-text">− ₹{{ cart.get_discount|floatformat:2 }}</strong>
-                    </div>
-                    <div class="summary-row">
-                        <span>Delivery</span>
-                        <strong class="free-delivery">Free</strong>
-                    </div>
-                    <div class="summary-total">
-                        <span>Total</span>
-                        <strong>₹{{ cart.get_total_price|floatformat:2 }}</strong>
-                    </div>
-                </div>
-
-                <button class="checkout-submit" type="submit">
-                    <span>Place order</span>
-                    <i class="bi bi-arrow-right"></i>
-                </button>
-
-                <div class="checkout-trust">
-                    <span><i class="bi bi-shield-lock"></i> Secure checkout</span>
-                    <span><i class="bi bi-arrow-repeat"></i> Easy returns</span>
-                </div>
+                {% endfor %}
+                <div class="sk-row" style="margin-top: 10px"><span>Subtotal</span><strong>₹{{ cart.get_subtotal|floatformat:"2g" }}</strong></div>
+                <div class="sk-row"><span>Discount</span><strong class="sk-discount">− ₹{{ cart.get_discount|floatformat:"2g" }}</strong></div>
+                <div class="sk-row"><span>Delivery</span><strong>Free</strong></div>
+                <div class="sk-row sk-total"><span>Total</span><strong>₹{{ cart.get_total_price|floatformat:"2g" }}</strong></div>
+                <button class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" style="margin-top: 16px" type="submit">Place order <i class="bi bi-arrow-right"></i></button>
+                <p class="sk-note"><i class="bi bi-arrow-repeat"></i> Easy returns on unused items.</p>
             </aside>
         </form>
     </div>

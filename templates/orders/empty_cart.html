@@ -1,4 +1,9 @@
 {% extends "base.html" %}
+{% block title %}Checkout | SwiftCart{% endblock %}
 {% block content %}
-<section class="section-space"><div class="container"><div class="empty-state"><i class="bi bi-bag-x"></i><h2>Your cart is empty</h2><p>Add products before opening checkout.</p><a href="{% url 'store:product_list' %}">Browse products</a></div></div></section>
+<section class="sk-section">
+    <div class="sk-container">
+        <div class="sk-empty"><i class="bi bi-bag-x"></i><h2>Your cart is empty</h2><p>Add products before opening checkout.</p><a class="sk-btn sk-btn--accent" href="{% url 'store:product_list' %}">Browse products</a></div>
+    </div>
+</section>
 {% endblock %}

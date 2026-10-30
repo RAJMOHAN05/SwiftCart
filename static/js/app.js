@@ -370,6 +370,12 @@
     }
 
     function setupCatalogueFilters() {
+        // Keep the selected category visible when the chip row scrolls sideways.
+        const chips = document.querySelector(".shop-cats");
+        const activeChip = chips?.querySelector("a.active");
+        if (activeChip) {
+            chips.scrollLeft = activeChip.offsetLeft - (chips.clientWidth - activeChip.offsetWidth) / 2;
+        }
         const toggle = document.getElementById("mobileFilterToggle");
         const panel = document.getElementById("catalogueFilterPanel");
         if (!toggle || !panel) return;

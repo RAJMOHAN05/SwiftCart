@@ -1,32 +1,37 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}Shop | SwiftCart{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalogue-v2.css' %}?v=20261030.4">{% endblock %}
+{% block title %}{% if category %}{{ category.name }}{% elif query %}Search{% else %}Shop{% endif %} | SwiftCart{% endblock %}
 {% block content %}
-<section class="page-hero compact">
-    <div class="container">
-        <span class="section-kicker">Smart product discovery</span>
-        <h1>{% if category %}{{ category.name }}{% elif query %}Search results{% else %}Shop all products{% endif %}</h1>
-        <p>Search, compare ratings and refine products by price, category and availability.</p>
+<section class="sk-page-head">
+    <div class="sk-container">
+        <nav class="sk-crumbs" aria-label="Breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a><i class="bi bi-chevron-right"></i>
+            {% if category or query %}<a href="{% url 'store:product_list' %}">Shop</a><i class="bi bi-chevron-right"></i><span>{% if category %}{{ category.name }}{% else %}Search{% endif %}</span>{% else %}<span>Shop</span>{% endif %}
+        </nav>
+        <div class="sk-title-row">
+            <h1 class="sk-h2">{% if category %}{{ category.name }}{% elif query %}Results for “{{ query }}”{% else %}All products{% endif %}</h1>
+            <span class="sk-count-label">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</span>
+        </div>
+        <nav class="sk-chips shop-cats" aria-label="Categories">
+            <a class="sk-chip {% if not category %}active{% endif %}" href="{% url 'store:product_list' %}">All</a>
+            {% for item in categories %}<a class="sk-chip {% if category.id == item.id %}active{% endif %}" href="{{ item.get_absolute_url }}">{{ item.name }}</a>{% endfor %}
+        </nav>
     </div>
 </section>
 
-<section class="section-space catalogue-section">
-<div class="container">
-    <button class="mobile-filter-toggle" id="mobileFilterToggle" type="button" aria-controls="catalogueFilterPanel" aria-expanded="false"><span><i class="bi bi-sliders"></i> Filters & sorting</span><i class="bi bi-chevron-down"></i></button>
-    <div class="catalogue-layout">
-        <aside class="filter-panel" id="catalogueFilterPanel">
-            <div class="filter-panel-heading">
-                <div><span class="section-kicker">Refine results</span><h2>Filters</h2></div>
-                <a href="{% url 'store:product_list' %}">Clear all</a>
+<section class="sk-shop">
+<div class="sk-container">
+    <button class="sk-btn sk-filter-toggle" id="mobileFilterToggle" type="button" aria-controls="catalogueFilterPanel" aria-expanded="false"><span><i class="bi bi-sliders"></i> Filters &amp; sorting</span><i class="bi bi-chevron-down"></i></button>
+    <div class="sk-shop-layout">
+        <aside class="sk-card sk-filters" id="catalogueFilterPanel">
+            <div class="sk-filters-head">
+                <h2>Filters</h2>
+                <a class="sk-link" href="{% url 'store:product_list' %}">Clear all</a>
             </div>
-            <form method="get" class="advanced-filter-form">
-                <label>
-                    <span>Search</span>
-                    <div class="filter-input-icon"><i class="bi bi-search"></i><input name="q" value="{{ query }}" placeholder="Product or category"></div>
+            <form method="get">
+                <label class="sk-field">Search
+                    <input name="q" value="{{ query }}" placeholder="Product or category">
                 </label>
-                <label>
-                    <span>Category</span>
+                <label class="sk-field">Category
                     <select name="category">
                         <option value="">All categories</option>
                         {% for item in categories %}
@@ -34,22 +39,20 @@
                         {% endfor %}
                     </select>
                 </label>
-                <div class="price-filter-grid">
-                    <label><span>Minimum price</span><input type="number" name="min_price" value="{{ min_price }}" min="0" step="1" placeholder="₹ 0"></label>
-                    <label><span>Maximum price</span><input type="number" name="max_price" value="{{ max_price }}" min="0" step="1" placeholder="₹ 5000"></label>
+                <div class="sk-two">
+                    <label class="sk-field">Min ₹<input type="number" name="min_price" value="{{ min_price }}" min="0" step="1" placeholder="0"></label>
+                    <label class="sk-field">Max ₹<input type="number" name="max_price" value="{{ max_price }}" min="0" step="1" placeholder="5000"></label>
                 </div>
-                <label>
-                    <span>Customer rating</span>
+                <label class="sk-field">Customer rating
                     <select name="rating">
                         <option value="">Any rating</option>
-                        <option value="4" {% if min_rating == "4" %}selected{% endif %}>4★ & above</option>
-                        <option value="3" {% if min_rating == "3" %}selected{% endif %}>3★ & above</option>
-                        <option value="2" {% if min_rating == "2" %}selected{% endif %}>2★ & above</option>
+                        <option value="4" {% if min_rating == "4" %}selected{% endif %}>4★ &amp; above</option>
+                        <option value="3" {% if min_rating == "3" %}selected{% endif %}>3★ &amp; above</option>
+                        <option value="2" {% if min_rating == "2" %}selected{% endif %}>2★ &amp; above</option>
                     </select>
                 </label>
-                <label class="filter-check"><input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %}><span><strong>In-stock only</strong><small>Ready to dispatch</small></span></label>
-                <label>
-                    <span>Sort results</span>
+                <label class="sk-check"><input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %}><span>In-stock only<small>Ready to dispatch</small></span></label>
+                <label class="sk-field">Sort by
                     <select name="sort">
                         <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest</option>
                         <option value="popular" {% if sort == "popular" %}selected{% endif %}>Most popular</option>
@@ -59,42 +62,29 @@
                         <option value="name" {% if sort == "name" %}selected{% endif %}>Name A–Z</option>
                     </select>
                 </label>
-                <button class="filter-submit" type="submit"><i class="bi bi-sliders"></i> Apply filters</button>
+                <button class="sk-btn sk-btn--accent sk-btn--block" type="submit"><i class="bi bi-sliders"></i> Apply filters</button>
             </form>
         </aside>
 
-        <div class="catalogue-results">
-            <div class="shop-toolbar">
-                <div>
-                    <strong>{{ page_obj.paginator.count }} products</strong>
-                    {% if query %}<span>for “{{ query }}”</span>{% else %}<span>selected for you</span>{% endif %}
-                </div>
-                <div class="filter-chips">
-                    <a class="{% if not category %}active{% endif %}" href="{% url 'store:product_list' %}">All</a>
-                    {% for item in categories|slice:":5" %}
-                    <a class="{% if category.id == item.id %}active{% endif %}" href="{{ item.get_absolute_url }}">{{ item.icon }} {{ item.name }}</a>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <div class="row g-4">
+        <div>
+            <div class="sk-grid">
                 {% for product in products %}
-                <div class="col-sm-6 col-xl-4">{% include "store/_product_card.html" %}</div>
+                <div>{% include "store/_product_card.html" %}</div>
                 {% empty %}
-                <div class="empty-state">
+                <div class="sk-empty">
                     <i class="bi bi-search"></i>
                     <h2>No matching products</h2>
                     <p>Try a wider price range, lower rating or another keyword.</p>
-                    <a href="{% url 'store:product_list' %}">Reset filters</a>
+                    <a class="sk-btn sk-btn--accent" href="{% url 'store:product_list' %}">Reset filters</a>
                 </div>
                 {% endfor %}
             </div>
 
             {% if page_obj.paginator.num_pages > 1 %}
-            <nav class="premium-pagination" aria-label="Product pages">
-                {% if page_obj.has_previous %}<a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}"><i class="bi bi-arrow-left"></i> Previous</a>{% endif %}
+            <nav class="sk-pagination" aria-label="Product pages">
+                {% if page_obj.has_previous %}<a class="sk-btn sk-btn--sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"><i class="bi bi-arrow-left"></i> Previous</a>{% endif %}
                 <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-                {% if page_obj.has_next %}<a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Next <i class="bi bi-arrow-right"></i></a>{% endif %}
+                {% if page_obj.has_next %}<a class="sk-btn sk-btn--sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next <i class="bi bi-arrow-right"></i></a>{% endif %}
             </nav>
             {% endif %}
         </div>

@@ -147,38 +147,33 @@ class StoreTests(TestCase):
         self.assertEqual(payload["engine"], "hybrid-affinity-v1")
         self.assertIn("reason", payload["items"][0])
 
-    def test_catalogue_uses_isolated_responsive_filter_styles(self):
+    def test_catalogue_uses_sticker_design_system_and_mobile_filters(self):
         response = self.client.get(reverse("store:product_list"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "css/catalogue-v2.css")
+        self.assertContains(response, "css/sticker.css")
         self.assertContains(response, 'id="mobileFilterToggle"')
         self.assertContains(response, 'id="catalogueFilterPanel"')
-        with open("static/css/catalogue-v2.css", encoding="utf-8") as stylesheet:
+        with open("static/css/sticker.css", encoding="utf-8") as stylesheet:
             css = stylesheet.read()
-        self.assertIn(
-            ".advanced-filter-form .filter-input-icon>input{padding-left:48px!important}",
-            css,
-        )
+        self.assertIn(".sk-filters.is-open", css)
 
-    def test_dark_mode_contrast_patch_is_present(self):
+    def test_dark_mode_redefines_design_tokens(self):
         response = self.client.get(reverse("store:product_list"))
-        self.assertContains(response, "20261030.4")
-        with open("static/css/style.css", encoding="utf-8") as stylesheet:
+        self.assertContains(response, "20261030.9")
+        with open("static/css/sticker.css", encoding="utf-8") as stylesheet:
             css = stylesheet.read()
-        self.assertIn('html[data-theme="dark"] .page-hero', css)
-        self.assertIn('html[data-theme="dark"] .review-access-state', css)
-        with open("static/css/catalogue-v2.css", encoding="utf-8") as stylesheet:
-            catalogue_css = stylesheet.read()
-        self.assertIn('html[data-theme="dark"] .filter-check', catalogue_css)
+        dark_block = css.split('html[data-theme="dark"] {', 1)[1].split("}", 1)[0]
+        for token in ("--sk-bg", "--sk-surface", "--sk-ink", "--sk-muted", "--sk-accent"):
+            self.assertIn(token, dark_block)
 
     def test_pwa_install_fallback_and_cache_upgrade_are_present(self):
         response = self.client.get(reverse("store:home"))
         self.assertContains(response, "data-install-app")
         self.assertContains(response, 'id="installHelpModal"')
-        self.assertContains(response, "20261030.4")
+        self.assertContains(response, "20261030.9")
         worker = self.client.get(reverse("service_worker"))
         self.assertEqual(worker.status_code, 200)
-        self.assertContains(worker, "swiftcart-phase2-v10")
+        self.assertContains(worker, "swiftcart-phase2-v15")
         self.assertContains(worker, "networkFirst")
 
 

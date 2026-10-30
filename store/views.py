@@ -76,6 +76,13 @@ def home(request):
     # Each home section skips products already shown above it, so nothing repeats.
     featured_products = list(_catalogue().filter(featured=True)[:8])
     shown_ids = {product.id for product in featured_products}
+    # Deal of the day: the in-stock product with the biggest discount.
+    deal_candidates = _catalogue().filter(stock__gt=0, original_price__isnull=False).exclude(id__in=shown_ids)
+    deal_product = max(deal_candidates, key=lambda product: product.discount_percentage, default=None)
+    if deal_product and not deal_product.discount_percentage:
+        deal_product = None
+    if deal_product:
+        shown_ids.add(deal_product.id)
     recommended_products = get_recommendations(request, limit=4, exclude_ids=shown_ids)
     shown_ids.update(product.id for product in recommended_products)
     new_products = _catalogue().exclude(id__in=shown_ids).order_by("-created_at")[:8]
@@ -97,6 +104,7 @@ def home(request):
             "featured_products": featured_products,
             "new_products": new_products,
             "recommended_products": recommended_products,
+            "deal_product": deal_product,
             "flash_sale": FlashSale.current(),
         },
     )

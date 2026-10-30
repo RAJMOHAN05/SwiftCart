@@ -1,59 +1,61 @@
 {% extends "base.html" %}
 {% block title %}Your Cart | SwiftCart{% endblock %}
 {% block content %}
-<section class="page-hero compact"><div class="container"><span class="section-kicker">Almost yours</span><h1>Shopping cart</h1><p>Review products, apply a coupon and continue to checkout.</p></div></section>
+<section class="sk-page-head">
+    <div class="sk-container">
+        <nav class="sk-crumbs" aria-label="Breadcrumb"><a href="{% url 'store:home' %}">Home</a><i class="bi bi-chevron-right"></i><span>Cart</span></nav>
+        <div class="sk-title-row"><h1 class="sk-h2">Your cart</h1><span class="sk-count-label">{{ cart|length }} item{{ cart|length|pluralize }}</span></div>
+    </div>
+</section>
 
-<section class="section-space">
-<div class="container">
+<section class="sk-section" style="padding-top: 24px">
+<div class="sk-container">
 {% if cart|length %}
-<div class="cart-layout">
-    <div class="cart-items">
+<div class="sk-split">
+    <div class="sk-cart-list">
         {% for item in cart %}
-        <div class="cart-item">
-            <a href="{{ item.product.get_absolute_url }}" class="cart-thumb">
-                {% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">{% else %}<span>📦</span>{% endif %}
-            </a>
-            <div class="cart-info">
-                <span>{{ item.product.category.name }}</span>
+        <div class="sk-card sk-cart-row">
+            <a class="sk-thumb" href="{{ item.product.get_absolute_url }}">{% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">{% else %}<span aria-hidden="true">{{ item.product.category.icon }}</span>{% endif %}</a>
+            <div>
+                <span class="sk-meta">{{ item.product.category.name }}</span>
                 <h2><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h2>
-                <p>₹{{ item.price }} each</p>
+                <p>₹{{ item.price|floatformat:"-2g" }} each</p>
             </div>
-            <form method="post" action="{% url 'cart:cart_add' item.product.id %}" class="cart-quantity">
+            <form method="post" action="{% url 'cart:cart_add' item.product.id %}" class="sk-qty">
                 {% csrf_token %}
-                {{ item.update_quantity_form.quantity }}
+                <label><span class="visually-hidden">Quantity for {{ item.product.name }}</span>{{ item.update_quantity_form.quantity }}</label>
                 {{ item.update_quantity_form.override }}
-                <button>Update</button>
+                <button class="sk-btn sk-btn--sm" type="submit">Update</button>
             </form>
-            <strong class="cart-line-total">₹{{ item.total_price }}</strong>
-            <form method="post" action="{% url 'cart:cart_remove' item.product.id %}">
+            <strong class="sk-line-total">₹{{ item.total_price|floatformat:"-2g" }}</strong>
+            <form method="post" action="{% url 'cart:cart_remove' item.product.id %}" class="sk-remove">
                 {% csrf_token %}
-                <button class="remove-button" aria-label="Remove"><i class="bi bi-trash"></i></button>
+                <button class="sk-icon-btn" type="submit" aria-label="Remove {{ item.product.name }}"><i class="bi bi-trash"></i></button>
             </form>
         </div>
         {% endfor %}
-        <a class="continue-link" href="{% url 'store:product_list' %}"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+        <a class="sk-link" href="{% url 'store:product_list' %}"><i class="bi bi-arrow-left"></i> Continue shopping</a>
     </div>
 
-    <aside class="order-summary">
+    <aside class="sk-card sk-summary sk-aside">
         <h2>Order summary</h2>
-        <form method="post" action="{% url 'cart:coupon_apply' %}" class="coupon-form">
+        <form method="post" action="{% url 'cart:coupon_apply' %}" class="sk-coupon-form">
             {% csrf_token %}
+            <label class="visually-hidden" for="{{ coupon_form.code.id_for_label }}">Coupon code</label>
             {{ coupon_form.code }}
-            <button>Apply</button>
+            <button class="sk-btn sk-btn--ink sk-btn--sm" type="submit">Apply</button>
         </form>
-        {% if cart.coupon %}
-            <div class="coupon-success"><i class="bi bi-tag-fill"></i> {{ cart.coupon.code }} — {{ cart.coupon.discount }}% off</div>
-        {% endif %}
-        <div class="summary-row"><span>Subtotal</span><strong>₹{{ cart.get_subtotal|floatformat:2 }}</strong></div>
-        <div class="summary-row"><span>Discount</span><strong class="discount-text">− ₹{{ cart.get_discount|floatformat:2 }}</strong></div>
-        <div class="summary-row"><span>Delivery</span><strong>Free</strong></div>
-        <div class="summary-total"><span>Total</span><strong>₹{{ cart.get_total_price|floatformat:2 }}</strong></div>
-        <a class="checkout-button" href="{% url 'orders:order_create' %}">Secure checkout <i class="bi bi-lock"></i></a>
-        <p class="secure-copy"><i class="bi bi-shield-check"></i> Your checkout is protected.</p>
+        {% if cart.coupon %}<p><span class="sk-badge sk-badge--lime"><i class="bi bi-tag-fill"></i> {{ cart.coupon.code }} · {{ cart.coupon.discount }}% off</span></p>{% endif %}
+        <div class="sk-row"><span>Subtotal</span><strong>₹{{ cart.get_subtotal|floatformat:"2g" }}</strong></div>
+        <div class="sk-row"><span>Discount</span><strong class="sk-discount">− ₹{{ cart.get_discount|floatformat:"2g" }}</strong></div>
+        <div class="sk-row"><span>Delivery</span><strong>Free</strong></div>
+        <div class="sk-row sk-total"><span>Total</span><strong>₹{{ cart.get_total_price|floatformat:"2g" }}</strong></div>
+        <a class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" style="margin-top: 16px" href="{% url 'orders:order_create' %}"><i class="bi bi-lock"></i> Secure checkout</a>
+        <p class="sk-note"><i class="bi bi-shield-check"></i> Pay by Cash on Delivery or UPI.</p>
     </aside>
 </div>
 {% else %}
-<div class="empty-state"><i class="bi bi-bag"></i><h2>Your cart is empty</h2><p>Add something premium to continue.</p><a href="{% url 'store:product_list' %}">Start shopping</a></div>
+<div class="sk-empty"><i class="bi bi-bag"></i><h2>Your cart is empty</h2><p>Find something you love and add it here.</p><a class="sk-btn sk-btn--accent" href="{% url 'store:product_list' %}">Start shopping</a></div>
 {% endif %}
 </div>
 </section>

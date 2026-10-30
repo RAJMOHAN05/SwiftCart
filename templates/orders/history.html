@@ -1,20 +1,25 @@
 {% extends "base.html" %}
 {% block title %}My Orders | SwiftCart{% endblock %}
 {% block content %}
-<section class="page-hero compact"><div class="container"><span class="section-kicker">Purchase history</span><h1>My orders</h1><p>Open any order to view products and delivery progress.</p></div></section>
-<section class="section-space">
-<div class="container order-list">
-{% for order in orders %}
-<a class="order-list-card" href="{% url 'orders:order_detail' order.id %}">
-    <div><small>Order / Tracking</small><strong>#{{ order.id }}</strong><small>{{ order.tracking_number }}</small></div>
-    <div><small>Date</small><strong>{{ order.created_at|date:"d M Y" }}</strong></div>
-    <div><small>Status</small><span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span></div>
-    <div><small>Total</small><strong>₹{{ order.total }}</strong></div>
-    <i class="bi bi-arrow-right"></i>
-</a>
-{% empty %}
-<div class="empty-state"><i class="bi bi-box-seam"></i><h2>No orders yet</h2><p>Your future orders will appear here.</p><a href="{% url 'store:product_list' %}">Shop now</a></div>
-{% endfor %}
-</div>
+<section class="sk-page-head">
+    <div class="sk-container">
+        <nav class="sk-crumbs" aria-label="Breadcrumb"><a href="{% url 'accounts:dashboard' %}">My account</a><i class="bi bi-chevron-right"></i><span>Orders</span></nav>
+        <div class="sk-title-row"><h1 class="sk-h2">My orders</h1><span class="sk-count-label">{{ orders|length }} order{{ orders|length|pluralize }}</span></div>
+    </div>
+</section>
+<section class="sk-section" style="padding-top: 24px">
+    <div class="sk-container sk-orders">
+        {% for order in orders %}
+        <a class="sk-card sk-order-row" href="{% url 'orders:order_detail' order.id %}">
+            <div><small>Order</small><strong>#{{ order.id }}</strong><small>{{ order.tracking_number }}</small></div>
+            <div><small>Date</small><strong>{{ order.created_at|date:"d M Y" }}</strong></div>
+            <div><small>Status</small><span class="sk-status sk-status--{{ order.status }}">{{ order.get_status_display }}</span></div>
+            <div><small>Total</small><strong>₹{{ order.total|floatformat:"-2g" }}</strong></div>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+        {% empty %}
+        <div class="sk-empty"><i class="bi bi-box-seam"></i><h2>No orders yet</h2><p>Your orders will show up here.</p><a class="sk-btn sk-btn--accent" href="{% url 'store:product_list' %}">Shop now</a></div>
+        {% endfor %}
+    </div>
 </section>
 {% endblock %}

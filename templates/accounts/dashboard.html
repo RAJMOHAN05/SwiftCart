@@ -1,7 +1,53 @@
-{% extends "base.html" %}{% block title %}My Account | SwiftCart{% endblock %}{% block content %}
-<section class="account-hero"><div class="container"><div class="account-hero-grid"><div><span class="section-kicker">My SwiftCart</span><h1>Hello, {{ user.username }}</h1><p>Everything related to your orders, saved products and account activity in one place.</p></div><div class="account-identity"><span class="account-avatar">{{ user.username|first|upper }}</span><div><strong>{{ user.username }}</strong><small>{{ user.email|default:"SwiftCart customer" }}</small></div><a href="{% url 'store:product_list' %}">Continue shopping <i class="bi bi-arrow-right"></i></a></div></div></div></section>
-<section class="section-space account-page"><div class="container">
- <div class="dashboard-stats"><a href="{% url 'orders:order_history' %}"><i class="bi bi-box-seam"></i><span><strong>{{ user.orders.count }}</strong>Orders placed</span><b>View <i class="bi bi-arrow-right"></i></b></a><a href="{% url 'store:wishlist' %}"><i class="bi bi-heart"></i><span><strong>{{ user.wishlist_items.count }}</strong>Saved products</span><b>View <i class="bi bi-arrow-right"></i></b></a><div><i class="bi bi-star"></i><span><strong>{{ user.reviews.count }}</strong>Reviews shared</span><b>Thank you</b></div></div>
- <div class="account-content-grid"><div class="dashboard-card"><div class="dashboard-card-heading"><div><span class="section-kicker">Your purchases</span><h2>Recent orders</h2></div><a href="{% url 'orders:order_history' %}">View all</a></div>{% for order in recent_orders %}<a class="dashboard-order" href="{% url 'orders:order_detail' order.id %}"><span class="order-icon"><i class="bi bi-box-seam"></i></span><div><strong>Order #{{ order.id }}</strong><span>{{ order.created_at|date:"d M Y" }}</span></div><span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span><strong class="order-price">₹{{ order.total }}</strong><i class="bi bi-chevron-right"></i></a>{% empty %}<div class="dashboard-empty"><i class="bi bi-bag"></i><h3>No orders yet</h3><p>Your recent purchases will appear here.</p><a href="{% url 'store:product_list' %}">Start shopping</a></div>{% endfor %}</div>
- <div class="dashboard-card"><div class="dashboard-card-heading"><div><span class="section-kicker">Saved for later</span><h2>Wishlist</h2></div><a href="{% url 'store:wishlist' %}">View all</a></div>{% for item in wishlist_items %}<a class="mini-product" href="{{ item.product.get_absolute_url }}">{% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">{% else %}<span>📦</span>{% endif %}<div><small>{{ item.product.category.name }}</small><strong>{{ item.product.name }}</strong><b>₹{{ item.product.price }}</b></div><i class="bi bi-arrow-up-right"></i></a>{% empty %}<div class="dashboard-empty compact"><i class="bi bi-heart"></i><h3>Your wishlist is empty</h3><p>Save products you would like to revisit.</p></div>{% endfor %}</div></div>
-</div></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}My Account | SwiftCart{% endblock %}
+{% block content %}
+<section class="sk-page-head">
+    <div class="sk-container sk-hello">
+        <div>
+            <span class="sk-kicker">My SwiftCart</span>
+            <h1 class="sk-h2" style="margin-top: 6px">Hey, {{ user.username }}!</h1>
+            <p class="sk-muted" style="margin: 8px 0 0">{{ user.email|default:"Your orders, saved products and reviews in one place." }}</p>
+        </div>
+        <a class="sk-btn sk-btn--accent" href="{% url 'store:product_list' %}">Continue shopping <i class="bi bi-arrow-right"></i></a>
+    </div>
+</section>
+
+<section class="sk-section" style="padding-top: 24px">
+<div class="sk-container">
+    <div class="sk-stats3">
+        <a class="sk-stat" href="{% url 'orders:order_history' %}" style="text-decoration: none"><span>Orders placed</span><strong>{{ user.orders.count }}</strong></a>
+        <a class="sk-stat" href="{% url 'store:wishlist' %}" style="text-decoration: none"><span>Saved products</span><strong>{{ user.wishlist_items.count }}</strong></a>
+        <div class="sk-stat"><span>Reviews shared</span><strong>{{ user.reviews.count }}</strong></div>
+    </div>
+
+    <div class="sk-two-col">
+        <div class="sk-card sk-panel">
+            <div class="sk-panel-head"><h2>Recent orders</h2><a class="sk-link" href="{% url 'orders:order_history' %}">View all</a></div>
+            {% for order in recent_orders %}
+            <a class="sk-list-row" href="{% url 'orders:order_detail' order.id %}">
+                <i class="bi bi-box-seam" aria-hidden="true"></i>
+                <span><strong>Order #{{ order.id }}</strong><small>{{ order.created_at|date:"d M Y" }}</small></span>
+                <span class="sk-status sk-status--{{ order.status }}">{{ order.get_status_display }}</span>
+                <strong>₹{{ order.total|floatformat:"-2g" }}</strong>
+            </a>
+            {% empty %}
+            <div class="sk-empty" style="padding: 32px 16px"><i class="bi bi-bag"></i><h2>No orders yet</h2><p>Your purchases will show up here.</p><a class="sk-btn sk-btn--accent sk-btn--sm" href="{% url 'store:product_list' %}">Start shopping</a></div>
+            {% endfor %}
+        </div>
+        <div class="sk-card sk-panel">
+            <div class="sk-panel-head"><h2>Wishlist</h2><a class="sk-link" href="{% url 'store:wishlist' %}">View all</a></div>
+            {% for item in wishlist_items %}
+            <a class="sk-list-row" href="{{ item.product.get_absolute_url }}">
+                <span class="sk-thumb">{% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="">{% else %}<span aria-hidden="true">{{ item.product.category.icon }}</span>{% endif %}</span>
+                <span><strong>{{ item.product.name }}</strong><small>{{ item.product.category.name }}</small></span>
+                <strong>₹{{ item.product.price|floatformat:"-2g" }}</strong>
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </a>
+            {% empty %}
+            <div class="sk-empty" style="padding: 32px 16px"><i class="bi bi-heart"></i><h2>Nothing saved yet</h2><p>Tap the heart on any product to save it.</p></div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+</section>
+{% endblock %}

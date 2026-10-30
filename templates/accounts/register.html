@@ -1,20 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Create Account | SwiftCart{% endblock %}
 {% block content %}
-<section class="auth-section">
-    <div class="auth-shell">
-        <div class="auth-copy">
-            <span class="eyebrow">Join SwiftCart</span>
-            <h1>Premium shopping starts here.</h1>
-            <p>Create an account to save your wishlist, review products and track every order.</p>
-            <div class="auth-points"><span><i class="bi bi-check-circle"></i> Wishlist</span><span><i class="bi bi-check-circle"></i> Order tracking</span><span><i class="bi bi-check-circle"></i> Reviews</span></div>
+<section class="sk-container sk-auth">
+    <div class="sk-auth-copy">
+        <span class="sk-sticker">Join SwiftCart</span>
+        <h1 class="sk-h1">Your new<br><em style="font-style: normal; color: var(--sk-accent)">favourite shop.</em></h1>
+        <p>Create an account to save your wishlist, track every order and review what you buy.</p>
+        <div class="sk-auth-points">
+            <span class="sk-badge sk-badge--pink"><i class="bi bi-heart"></i> Wishlist</span>
+            <span class="sk-badge sk-badge--sky"><i class="bi bi-geo-alt"></i> Order tracking</span>
+            <span class="sk-badge sk-badge--lime"><i class="bi bi-star"></i> Reviews</span>
         </div>
-        <div class="auth-card">
-            <h2>Create account</h2>
-            <p>Enter your details to get started.</p>
-            <form method="post">{% csrf_token %}{{ form.as_p }}<button>Create account</button></form>
-            <small>Already registered? <a href="{% url 'login' %}">Log in</a></small>
-        </div>
+    </div>
+    <div class="sk-card sk-auth-card">
+        <h2>Create account</h2>
+        <p>It takes less than a minute.</p>
+        <form method="post">{% csrf_token %}{{ form.as_p }}<button class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" type="submit">Create account</button></form>
+        <span class="sk-auth-foot">Already registered? <a href="{% url 'login' %}">Log in</a></span>
     </div>
 </section>
 {% endblock %}
