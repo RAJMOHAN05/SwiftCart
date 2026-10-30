@@ -1,5 +1,6 @@
 from decimal import Decimal
 from django.conf import settings
+from django.utils import timezone
 from store.models import Product
 from .models import Coupon
 
@@ -11,6 +12,20 @@ class Cart:
             cart = self.session[settings.CART_SESSION_ID] = {}
         self.cart = cart
         self.coupon_id = self.session.get(settings.CART_COUPON_ID)
+        self._drop_missing_products()
+
+    def _drop_missing_products(self):
+        if not self.cart:
+            return
+        existing = {
+            str(product_id)
+            for product_id in Product.objects.filter(id__in=self.cart.keys()).values_list("id", flat=True)
+        }
+        missing = [product_id for product_id in self.cart if product_id not in existing]
+        for product_id in missing:
+            del self.cart[product_id]
+        if missing:
+            self.save()
 
     def add(self, product, quantity=1, override_quantity=False):
         product_id = str(product.id)
@@ -33,7 +48,8 @@ class Cart:
 
     def __iter__(self):
         products = Product.objects.filter(id__in=self.cart.keys())
-        cart_copy = self.cart.copy()
+        # Copy each item so Product objects never leak into the session data.
+        cart_copy = {product_id: item.copy() for product_id, item in self.cart.items()}
 
         for product in products:
             item = cart_copy[str(product.id)]
@@ -55,14 +71,18 @@ class Cart:
     @property
     def coupon(self):
         if self.coupon_id:
-            return Coupon.objects.filter(id=self.coupon_id, active=True).first()
+            now = timezone.now()
+            return Coupon.objects.filter(
+                id=self.coupon_id,
+                active=True,
+                valid_from__lte=now,
+                valid_to__gte=now,
+            ).first()
         return None
 
     def get_subtotal(self):
-        return sum(
-            Decimal(item["price"]) * item["quantity"]
-            for item in self.cart.values()
-        )
+        # Use current product prices, matching what each OrderItem is charged.
+        return sum((item["total_price"] for item in self), Decimal(0))
 
     def get_discount(self):
         if self.coupon:

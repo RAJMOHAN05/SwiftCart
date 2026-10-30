@@ -1,5 +1,6 @@
 from io import BytesIO
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -12,7 +13,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
 from cart.cart import Cart
-from store.models import Notification, Review
+from store.models import Notification, Product, Review
 
 from .forms import OrderCreateForm
 from .models import Order, OrderItem
@@ -30,6 +31,10 @@ def order_create(request):
     if request.method == "POST":
         form = OrderCreateForm(request.POST)
         if form.is_valid():
+            # Lock the rows so concurrent checkouts cannot both buy the last unit.
+            locked_products = Product.objects.select_for_update().in_bulk(
+                [int(product_id) for product_id in cart.cart]
+            )
             order = form.save(commit=False)
             order.user = request.user
             order.subtotal = cart.get_subtotal()
@@ -39,8 +44,8 @@ def order_create(request):
             order.save()
 
             for item in cart:
-                product = item["product"]
-                if item["quantity"] > product.stock:
+                product = locked_products.get(item["product"].id)
+                if not product or not product.available or item["quantity"] > product.stock:
                     messages.error(
                         request,
                         f"Not enough stock for {product.name}. Please update your cart.",
@@ -76,7 +81,11 @@ def order_create(request):
             initial={"email": request.user.email, "payment_method": "cod"}
         )
 
-    return render(request, "orders/create.html", {"cart": cart, "form": form})
+    return render(
+        request,
+        "orders/create.html",
+        {"cart": cart, "form": form, "upi_id": settings.UPI_ID},
+    )
 
 
 @login_required

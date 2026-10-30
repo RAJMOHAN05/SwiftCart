@@ -153,3 +153,44 @@ class OrderFeatureTests(TestCase):
         self.assertTrue(
             Notification.objects.filter(user=self.user, title__contains="updated").exists()
         )
+
+
+class CheckoutStockTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="racer", password="StrongPass123")
+        category = Category.objects.create(name="Audio", slug="audio")
+        self.product = Product.objects.create(
+            category=category,
+            name="Last Unit",
+            slug="last-unit",
+            price=Decimal("100.00"),
+            stock=1,
+        )
+        self.client.force_login(self.user)
+        self.client.post(
+            reverse("cart:cart_add", args=[self.product.id]),
+            {"quantity": 1, "override": False},
+        )
+
+    def test_checkout_rejects_when_stock_sold_out_meanwhile(self):
+        Product.objects.filter(id=self.product.id).update(stock=0, available=False)
+        response = self.client.post(
+            reverse("orders:order_create"),
+            {
+                "full_name": "Racer",
+                "email": "racer@example.com",
+                "phone": "9999999999",
+                "address": "1 Test Street",
+                "city": "Kolkata",
+                "postal_code": "700001",
+                "payment_method": "cod",
+                "transaction_reference": "",
+            },
+        )
+        self.assertRedirects(response, reverse("cart:cart_detail"))
+        self.assertEqual(Order.objects.count(), 0)
+
+    @override_settings(UPI_ID="shop@testbank")
+    def test_checkout_page_shows_configured_upi_id(self):
+        response = self.client.get(reverse("orders:order_create"))
+        self.assertContains(response, "shop@testbank")

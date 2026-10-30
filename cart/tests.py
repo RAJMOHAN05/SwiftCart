@@ -1,6 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 from store.models import Category, Product
 from .cart import Cart
@@ -33,3 +34,58 @@ class CartTests(TestCase):
             discount=10,
         )
         self.assertEqual(coupon.discount, 10)
+
+
+class CartBugfixTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name="Audio", slug="audio")
+        self.product = Product.objects.create(
+            category=category,
+            name="Speaker",
+            slug="speaker",
+            price=Decimal("500.00"),
+            stock=3,
+        )
+
+    def _cart(self):
+        request = self.client.request().wsgi_request
+        request.session = self.client.session
+        return Cart(request)
+
+    def test_cart_add_counts_quantity_already_in_cart(self):
+        url = reverse("cart:cart_add", args=[self.product.id])
+        self.client.post(url, {"quantity": 2, "override": False})
+        self.client.post(url, {"quantity": 2, "override": False})
+        self.assertEqual(self.client.session["cart"][str(self.product.id)]["quantity"], 2)
+
+    def test_expired_coupon_is_not_applied(self):
+        now = timezone.now()
+        coupon = Coupon.objects.create(
+            code="OLD10",
+            valid_from=now - timedelta(days=10),
+            valid_to=now - timedelta(days=1),
+            discount=10,
+        )
+        session = self.client.session
+        session["coupon_id"] = coupon.id
+        session.save()
+        cart = self._cart()
+        cart.add(self.product, quantity=1)
+        self.assertIsNone(cart.coupon)
+        self.assertEqual(cart.get_discount(), Decimal(0))
+
+    def test_deleted_product_is_dropped_from_cart(self):
+        self.client.post(
+            reverse("cart:cart_add", args=[self.product.id]),
+            {"quantity": 1, "override": False},
+        )
+        self.product.delete()
+        response = self.client.get(reverse("cart:cart_detail"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session["cart"], {})
+
+    def test_subtotal_uses_current_product_price(self):
+        cart = self._cart()
+        cart.add(self.product, quantity=2)
+        Product.objects.filter(id=self.product.id).update(price=Decimal("600.00"))
+        self.assertEqual(cart.get_subtotal(), Decimal("1200.00"))

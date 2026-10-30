@@ -15,7 +15,9 @@ def cart_add(request, product_id):
     form = CartAddProductForm(request.POST)
     if form.is_valid():
         quantity = form.cleaned_data["quantity"]
-        if quantity > product.stock:
+        in_cart = cart.cart.get(str(product.id), {}).get("quantity", 0)
+        new_quantity = quantity if form.cleaned_data["override"] else in_cart + quantity
+        if new_quantity > product.stock:
             messages.error(request, f"Only {product.stock} units are available.")
         else:
             cart.add(
