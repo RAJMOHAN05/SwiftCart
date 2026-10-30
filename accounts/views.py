@@ -7,14 +7,16 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, DecimalField, F, Sum
 from django.db.models.functions import TruncDate
 from django.http import HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from django.views.decorators.http import require_POST
 
 from orders.models import Order, OrderItem
 from store.models import Product
 
-from .forms import RegisterForm
+from .forms import AddressForm, RegisterForm
+from .models import Address
 
 
 def register(request):
@@ -42,6 +44,55 @@ def dashboard(request):
             "wishlist_items": request.user.wishlist_items.select_related("product")[:4],
         },
     )
+
+
+@login_required
+def address_book(request):
+    if request.method == "POST":
+        form = AddressForm(request.POST)
+        if form.is_valid():
+            address = form.save(commit=False)
+            address.user = request.user
+            address.save()
+            messages.success(request, "Address saved.")
+            return redirect("accounts:addresses")
+    else:
+        form = AddressForm(initial={"full_name": request.user.get_full_name()})
+    return render(
+        request,
+        "accounts/addresses.html",
+        {"addresses": request.user.addresses.all(), "form": form},
+    )
+
+
+@login_required
+def address_edit(request, address_id):
+    address = get_object_or_404(Address, id=address_id, user=request.user)
+    form = AddressForm(request.POST or None, instance=address)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Address updated.")
+        return redirect("accounts:addresses")
+    return render(request, "accounts/address_edit.html", {"form": form, "address": address})
+
+
+@login_required
+@require_POST
+def address_delete(request, address_id):
+    address = get_object_or_404(Address, id=address_id, user=request.user)
+    address.delete()
+    messages.info(request, "Address removed.")
+    return redirect("accounts:addresses")
+
+
+@login_required
+@require_POST
+def address_make_default(request, address_id):
+    address = get_object_or_404(Address, id=address_id, user=request.user)
+    address.is_default = True
+    address.save()
+    messages.success(request, f"{address.get_label_display()} address is now your default.")
+    return redirect("accounts:addresses")
 
 
 def _date_range(request, default_days=30):

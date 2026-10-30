@@ -15,7 +15,7 @@
 <section class="sk-section" style="padding-top: 24px">
 <div class="sk-container">
     {% if order.status == "cancelled" %}
-    <div class="sk-cancelled"><i class="bi bi-x-circle"></i><div><strong>This order was cancelled</strong><p>Contact support if you need help with payment or refunds.</p></div></div>
+    <div class="sk-cancelled"><i class="bi bi-x-circle"></i><div><strong>This order was cancelled</strong><p>{% if order.payment_method == "upi" %}If you already paid by UPI, message support with your order number about the refund.{% else %}Nothing was charged for this Cash on Delivery order.{% endif %}</p></div></div>
     {% else %}
     <div class="sk-stats3">
         <div class="sk-stat"><span>Current status</span><strong>{{ order.get_status_display }}</strong></div>
@@ -45,7 +45,8 @@
             </div>
             {% endfor %}
         </div>
-        <aside class="sk-card sk-summary sk-aside">
+        <aside class="sk-aside">
+            <div class="sk-card sk-summary">
             <h2>Payment</h2>
             <div class="sk-row"><span>Subtotal</span><strong>₹{{ order.subtotal|floatformat:"2g" }}</strong></div>
             <div class="sk-row"><span>Discount</span><strong class="sk-discount">− ₹{{ order.discount|floatformat:"2g" }}</strong></div>
@@ -53,6 +54,17 @@
             <div class="sk-row sk-total"><span>Total</span><strong>₹{{ order.total|floatformat:"2g" }}</strong></div>
             <p class="sk-address" style="margin-top: 16px"><strong>Deliver to</strong><br>{{ order.full_name }}<br>{{ order.address }}<br>{{ order.city }} {{ order.postal_code }}<br>{{ order.phone }}</p>
             <p class="sk-address" style="margin-top: 12px"><strong>Paid by</strong><br>{{ order.get_payment_method_display }}{% if order.transaction_reference %}<br>Reference: {{ order.transaction_reference }}{% endif %}</p>
+            </div>
+            {% if order.can_be_cancelled %}
+            <details class="sk-card sk-cancel-box">
+                <summary>Need to cancel this order?</summary>
+                <p>You can cancel until it ships. Items go back to the store and you'll get an email confirmation.</p>
+                <form method="post" action="{% url 'orders:order_cancel' order.id %}">
+                    {% csrf_token %}
+                    <button class="sk-btn sk-btn--block sk-cancel-btn" type="submit"><i class="bi bi-x-circle"></i> Yes, cancel order #{{ order.id }}</button>
+                </form>
+            </details>
+            {% endif %}
         </aside>
     </div>
 </div>

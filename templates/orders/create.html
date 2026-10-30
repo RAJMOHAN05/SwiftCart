@@ -21,6 +21,23 @@
                         <div><h2>Delivery details</h2><p>Where should we send your order?</p></div>
                     </div>
                     {% if form.non_field_errors %}<div class="sk-error-box">{{ form.non_field_errors|striptags }}</div>{% endif %}
+                    {% if saved_addresses %}
+                    <div class="sk-pick-addresses" role="radiogroup" aria-label="Saved addresses">
+                        {% for address in saved_addresses %}
+                        <label class="sk-pick">
+                            <input type="radio" name="saved_address" value="{{ address.id }}" {% if address.is_default %}checked{% endif %}
+                                data-full_name="{{ address.full_name }}" data-phone="{{ address.phone }}" data-address="{{ address.address }}"
+                                data-city="{{ address.city }}" data-postal_code="{{ address.postal_code }}">
+                            <span><strong>{{ address.get_label_display }}{% if address.is_default %} · Default{% endif %}</strong>{{ address.full_name }}<br>{{ address.address }}, {{ address.city }} {{ address.postal_code }}</span>
+                        </label>
+                        {% endfor %}
+                        <label class="sk-pick">
+                            <input type="radio" name="saved_address" value="new" data-new>
+                            <span><strong><i class="bi bi-plus-lg"></i> New address</strong>Deliver somewhere else</span>
+                        </label>
+                    </div>
+                    <p class="sk-muted" style="margin: 0 0 14px"><a href="{% url 'accounts:addresses' %}">Manage saved addresses</a></p>
+                    {% endif %}
                     <div class="sk-fields">
                         {% for field in form %}
                         {% if field.name != "payment_method" and field.name != "transaction_reference" %}
@@ -31,6 +48,10 @@
                         {% endif %}
                         {% endfor %}
                     </div>
+                    <label class="sk-check" style="margin-top: 14px" data-save-address {% if saved_addresses %}hidden{% endif %}>
+                        <input type="checkbox" name="save_address" value="1" {% if not saved_addresses %}checked{% endif %}>
+                        <span>Save this address to my address book<small>Next time checkout fills it in for you.</small></span>
+                    </label>
                 </section>
 
                 <section class="sk-card sk-step">

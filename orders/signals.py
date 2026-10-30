@@ -1,9 +1,10 @@
 from django.db import transaction
+from django.db.models import F
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 from django.urls import reverse
 
-from store.models import Notification
+from store.models import Notification, Product
 
 from .models import Order, OrderStatusEvent
 from .services import send_order_status_update
@@ -33,6 +34,14 @@ def create_tracking_event(sender, instance, created, **kwargs):
     status_changed = created or instance._previous_status != instance.status
     if not status_changed:
         return
+
+    if instance.status == "cancelled" and instance._previous_status not in (None, "cancelled"):
+        # Put the cancelled items back on sale.
+        for item in instance.items.all():
+            Product.objects.filter(id=item.product_id).update(
+                stock=F("stock") + item.quantity,
+                available=True,
+            )
 
     OrderStatusEvent.objects.create(
         order=instance,

@@ -147,20 +147,20 @@ class StoreTests(TestCase):
         self.assertEqual(payload["engine"], "hybrid-affinity-v1")
         self.assertIn("reason", payload["items"][0])
 
-    def test_catalogue_uses_sticker_design_system_and_mobile_filters(self):
+    def test_catalogue_uses_editorial_design_system_and_mobile_filters(self):
         response = self.client.get(reverse("store:product_list"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "css/sticker.css")
+        self.assertContains(response, "css/editorial.css")
         self.assertContains(response, 'id="mobileFilterToggle"')
         self.assertContains(response, 'id="catalogueFilterPanel"')
-        with open("static/css/sticker.css", encoding="utf-8") as stylesheet:
+        with open("static/css/editorial.css", encoding="utf-8") as stylesheet:
             css = stylesheet.read()
         self.assertIn(".sk-filters.is-open", css)
 
     def test_dark_mode_redefines_design_tokens(self):
         response = self.client.get(reverse("store:product_list"))
-        self.assertContains(response, "20261031.2")
-        with open("static/css/sticker.css", encoding="utf-8") as stylesheet:
+        self.assertContains(response, "20261031.5")
+        with open("static/css/editorial.css", encoding="utf-8") as stylesheet:
             css = stylesheet.read()
         dark_block = css.split('html[data-theme="dark"] {', 1)[1].split("}", 1)[0]
         for token in ("--sk-bg", "--sk-surface", "--sk-ink", "--sk-muted", "--sk-accent"):
@@ -170,10 +170,10 @@ class StoreTests(TestCase):
         response = self.client.get(reverse("store:home"))
         self.assertContains(response, "data-install-app")
         self.assertContains(response, 'id="installHelpModal"')
-        self.assertContains(response, "20261031.2")
+        self.assertContains(response, "20261031.5")
         worker = self.client.get(reverse("service_worker"))
         self.assertEqual(worker.status_code, 200)
-        self.assertContains(worker, "swiftcart-phase2-v17")
+        self.assertContains(worker, "swiftcart-phase2-v20")
         self.assertContains(worker, "networkFirst")
 
 

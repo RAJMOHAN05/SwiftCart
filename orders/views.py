@@ -3,10 +3,12 @@ from io import BytesIO
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -15,9 +17,24 @@ from reportlab.pdfgen import canvas
 from cart.cart import Cart
 from store.models import Notification, Product, Review
 
+from accounts.models import Address
+
 from .forms import OrderCreateForm
 from .models import Order, OrderItem
 from .services import send_order_confirmation
+
+
+def _save_checkout_address(user, data):
+    """Add the checkout address to the address book unless it is already there."""
+    fields = {key: data[key] for key in ("full_name", "phone", "address", "city", "postal_code")}
+    if user.addresses.filter(**fields).exists():
+        return
+    label = "home" if not user.addresses.exists() else "other"
+    try:
+        Address(user=user, label=label, **fields).full_clean(exclude=["user"])
+    except ValidationError:
+        return  # e.g. a non-Indian PIN code; the order still goes through
+    Address.objects.create(user=user, label=label, **fields)
 
 
 @login_required
@@ -80,18 +97,27 @@ def order_create(request):
                 url=reverse("orders:order_detail", args=[order.id]),
             )
             transaction.on_commit(lambda: send_order_confirmation(order, request))
+            if request.POST.get("save_address"):
+                _save_checkout_address(request.user, form.cleaned_data)
             cart.clear()
             # Redirect so a page refresh never re-submits the checkout form.
             return redirect("orders:order_confirmed", order_id=order.id)
     else:
-        form = OrderCreateForm(
-            initial={"email": request.user.email, "payment_method": "cod"}
-        )
+        initial = {"email": request.user.email, "payment_method": "cod"}
+        default_address = request.user.addresses.filter(is_default=True).first()
+        if default_address:
+            initial.update(default_address.as_order_fields())
+        form = OrderCreateForm(initial=initial)
 
     return render(
         request,
         "orders/create.html",
-        {"cart": cart, "form": form, "upi_id": settings.UPI_ID},
+        {
+            "cart": cart,
+            "form": form,
+            "upi_id": settings.UPI_ID,
+            "saved_addresses": request.user.addresses.all(),
+        },
     )
 
 
@@ -105,6 +131,20 @@ def order_confirmed(request, order_id):
 def order_history(request):
     orders = request.user.orders.prefetch_related("items__product", "status_events")
     return render(request, "orders/history.html", {"orders": orders})
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def order_cancel(request, order_id):
+    order = get_object_or_404(Order.objects.select_for_update(), id=order_id, user=request.user)
+    if not order.can_be_cancelled:
+        messages.error(request, "This order has already shipped, so it can no longer be cancelled.")
+    else:
+        order.status = "cancelled"
+        order.save()
+        messages.success(request, f"Order #{order.id} has been cancelled.")
+    return redirect("orders:order_detail", order_id=order.id)
 
 
 @login_required

@@ -26,6 +26,25 @@
         showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2800);
     }
 
+    // Header search icon opens the search bar under the header; Escape closes it.
+    function setupSearchToggle() {
+        const toggle = document.getElementById("searchToggle");
+        const bar = document.getElementById("searchBar");
+        if (!toggle || !bar) return;
+        const setOpen = (open) => {
+            bar.hidden = !open;
+            toggle.setAttribute("aria-expanded", String(open));
+            if (open) document.getElementById("siteSearch")?.focus();
+        };
+        toggle.addEventListener("click", () => setOpen(bar.hidden));
+        bar.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                setOpen(false);
+                toggle.focus();
+            }
+        });
+    }
+
     function setupTheme() {
         const button = document.getElementById("themeToggle");
         if (!button) return;
@@ -323,6 +342,25 @@
         });
     }
 
+    // Checkout: picking a saved address fills the delivery fields; "New address" clears them.
+    function setupAddressPicker() {
+        const form = document.getElementById("checkoutForm");
+        const picks = form?.querySelectorAll('input[name="saved_address"]');
+        if (!picks?.length) return;
+        const fields = ["full_name", "phone", "address", "city", "postal_code"];
+        const saveBox = form.querySelector("[data-save-address]");
+        const apply = (pick) => {
+            const isNew = pick.hasAttribute("data-new");
+            fields.forEach((name) => {
+                const input = form.elements[name];
+                if (input) input.value = isNew ? "" : pick.dataset[name] || "";
+            });
+            if (saveBox) saveBox.hidden = !isNew;
+            if (isNew) form.elements.full_name?.focus();
+        };
+        picks.forEach((pick) => pick.addEventListener("change", () => apply(pick)));
+    }
+
     function setupPayment() {
         const cards = document.querySelectorAll("[data-payment-card]");
         const upiPanel = document.getElementById("upiPaymentPanel");
@@ -472,12 +510,14 @@
 
     document.addEventListener("DOMContentLoaded", () => {
         setupTheme();
+        setupSearchToggle();
         setupAlerts();
         setupCountdown();
         setupNotifications();
         setupWishlist();
         setupChat();
         setupPayment();
+        setupAddressPicker();
         setupReveal();
         setupCatalogueFilters();
         setupPwa();

@@ -61,6 +61,13 @@ class Order(models.Model):
         "cancelled": "was cancelled",
     }
 
+    CANCELLABLE_STATUSES = ("placed", "confirmed", "packed")
+
+    @property
+    def can_be_cancelled(self):
+        """Customers may cancel until the parcel ships."""
+        return self.status in self.CANCELLABLE_STATUSES
+
     @property
     def status_phrase(self):
         """Reads naturally after "Your order": "Your order has shipped"."""

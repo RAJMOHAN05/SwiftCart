@@ -8,7 +8,10 @@
             <h1 class="sk-h2" style="margin-top: 6px">Hey, {{ user.username }}!</h1>
             <p class="sk-muted" style="margin: 8px 0 0">{{ user.email|default:"Your orders, saved products and reviews in one place." }}</p>
         </div>
-        <a class="sk-btn sk-btn--accent" href="{% url 'store:product_list' %}">Continue shopping <i class="bi bi-arrow-right"></i></a>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <a class="sk-btn" href="{% url 'accounts:addresses' %}"><i class="bi bi-geo-alt"></i> Saved addresses ({{ user.addresses.count }})</a>
+            <a class="sk-btn sk-btn--accent" href="{% url 'store:product_list' %}">Continue shopping <i class="bi bi-arrow-right"></i></a>
+        </div>
     </div>
 </section>
 

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Saved addresses | SwiftCart{% endblock %}
+{% block content %}
+<section class="sk-page-head">
+    <div class="sk-container">
+        <nav class="sk-crumbs" aria-label="Breadcrumb"><a href="{% url 'accounts:dashboard' %}">My account</a><i class="bi bi-chevron-right"></i><span>Addresses</span></nav>
+        <div class="sk-title-row"><h1 class="sk-h2">Saved addresses</h1><span class="sk-count-label">{{ addresses|length }} saved</span></div>
+    </div>
+</section>
+
+<section class="sk-section" style="padding-top: 24px">
+<div class="sk-container sk-split">
+    <div class="sk-address-list">
+        {% for address in addresses %}
+        <article class="sk-card sk-address-card {% if address.is_default %}is-default{% endif %}">
+            <div class="sk-address-top">
+                <span class="sk-badge sk-badge--{% if address.label == 'home' %}pink{% elif address.label == 'work' %}sky{% else %}lime{% endif %}"><i class="bi {% if address.label == 'home' %}bi-house{% elif address.label == 'work' %}bi-briefcase{% else %}bi-geo-alt{% endif %}"></i> {{ address.get_label_display }}</span>
+                {% if address.is_default %}<span class="sk-badge"><i class="bi bi-check-circle-fill"></i> Default</span>{% endif %}
+            </div>
+            <p class="sk-address"><strong>{{ address.full_name }}</strong><br>{{ address.address }}<br>{{ address.city }} {{ address.postal_code }}<br>{{ address.phone }}</p>
+            <div class="sk-address-actions">
+                <a class="sk-btn sk-btn--sm" href="{% url 'accounts:address_edit' address.id %}"><i class="bi bi-pencil"></i> Edit</a>
+                {% if not address.is_default %}
+                <form method="post" action="{% url 'accounts:address_default' address.id %}">{% csrf_token %}<button class="sk-btn sk-btn--sm" type="submit">Make default</button></form>
+                {% endif %}
+                <form method="post" action="{% url 'accounts:address_delete' address.id %}">{% csrf_token %}<button class="sk-icon-btn" type="submit" aria-label="Delete {{ address.get_label_display }} address"><i class="bi bi-trash"></i></button></form>
+            </div>
+        </article>
+        {% empty %}
+        <div class="sk-empty"><i class="bi bi-geo-alt"></i><h2>No saved addresses yet</h2><p>Add one and checkout gets faster next time.</p></div>
+        {% endfor %}
+    </div>
+
+    <aside class="sk-card sk-summary sk-aside" id="add-address">
+        <h2>Add a new address</h2>
+        <form method="post">
+            {% include "accounts/_address_form.html" %}
+            <button class="sk-btn sk-btn--accent sk-btn--block" style="margin-top: 16px" type="submit"><i class="bi bi-plus-lg"></i> Save address</button>
+        </form>
+    </aside>
+</div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% csrf_token %}
+<fieldset class="sk-label-choices">
+    <legend>Save as</legend>
+    {% for choice in form.label %}<label class="sk-label-choice">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+</fieldset>
+<div class="sk-fields">
+    {% for field in form %}
+    {% if field.name != "label" and field.name != "is_default" %}
+    <label class="sk-field {% if field.name == 'address' %}sk-wide{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}
+        {{ field }}
+        {% if field.errors %}<span class="sk-error">{{ field.errors|striptags }}</span>{% endif %}
+    </label>
+    {% endif %}
+    {% endfor %}
+</div>
+<label class="sk-check" style="margin-top: 14px">{{ form.is_default }}<span>{{ form.is_default.label }}<small>We’ll fill it in for you at checkout.</small></span></label>

@@ -1,13 +1,13 @@
 {% load static %}
 const CACHE_PREFIX = "swiftcart-";
-const CACHE_NAME = "swiftcart-phase2-v17";
+const CACHE_NAME = "swiftcart-phase2-v20";
 const OFFLINE_URL = "{% url 'offline' %}";
 const APP_SHELL = [
     OFFLINE_URL,
-    "{% static 'css/sticker.css' %}?v=20261031.2",
-    "{% static 'js/app.js' %}?v=20261031.2",
-    "{% static 'images/pwa-icon.svg' %}?v=20261031.2",
-    "{% static 'manifest.webmanifest' %}?v=20261031.2"
+    "{% static 'css/editorial.css' %}?v=20261031.5",
+    "{% static 'js/app.js' %}?v=20261031.5",
+    "{% static 'images/pwa-icon.svg' %}?v=20261031.5",
+    "{% static 'manifest.webmanifest' %}?v=20261031.5"
 ];
 
 self.addEventListener("install", (event) => {

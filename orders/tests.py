@@ -5,6 +5,7 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from accounts.models import Address
 from store.models import Category, Notification, Product
 
 from .models import Order, OrderItem
@@ -272,3 +273,89 @@ class OrderStatusWordingTests(TestCase):
         response = self.client.post(reverse("support:chat_api"), {"message": "Where is my order?"})
         reply = response.json()["messages"][-1]["body"]
         self.assertIn(f"Your latest order #{order.id} has shipped.", reply)
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class OrderCancelTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name="Audio", slug="audio")
+        self.product = Product.objects.create(
+            category=category, name="Speaker", slug="speaker", price=Decimal("500.00"), stock=3,
+        )
+        self.user = User.objects.create_user("canceller", password="StrongPass123")
+        self.order = Order.objects.create(
+            user=self.user, full_name="C", email="c@example.com", phone="9000000000",
+            address="1 Street", city="Kolkata", postal_code="700001", total=Decimal("1000.00"),
+        )
+        OrderItem.objects.create(order=self.order, product=self.product, price=Decimal("500.00"), quantity=2)
+        self.client.force_login(self.user)
+
+    def test_customer_can_cancel_before_shipping_and_stock_returns(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(reverse("orders:order_cancel", args=[self.order.id]))
+        self.assertRedirects(response, reverse("orders:order_detail", args=[self.order.id]))
+        self.order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(self.order.status, "cancelled")
+        self.assertEqual(self.product.stock, 5)
+        self.assertTrue(self.order.status_events.filter(status="cancelled").exists())
+        self.assertIn("was cancelled", mail.outbox[-1].body)
+
+    def test_shipped_order_cannot_be_cancelled(self):
+        self.order.status = "shipped"
+        self.order.save()
+        response = self.client.post(reverse("orders:order_cancel", args=[self.order.id]), follow=True)
+        self.assertContains(response, "can no longer be cancelled")
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "shipped")
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 3)
+
+    def test_only_owner_can_cancel_and_only_by_post(self):
+        self.assertEqual(self.client.get(reverse("orders:order_cancel", args=[self.order.id])).status_code, 405)
+        other = User.objects.create_user("stranger", password="StrongPass123")
+        self.client.force_login(other)
+        self.assertEqual(self.client.post(reverse("orders:order_cancel", args=[self.order.id])).status_code, 404)
+
+    def test_admin_cancel_also_restocks_once(self):
+        self.order.status = "cancelled"
+        self.order.save()
+        self.order.save()  # saving again must not add the stock twice
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 5)
+
+
+class CheckoutAddressTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="shopper", password="StrongPass123", email="s@example.com")
+        category = Category.objects.create(name="Audio", slug="audio")
+        self.product = Product.objects.create(category=category, name="Speaker", slug="speaker",
+                                              price=Decimal("100.00"), stock=5)
+        self.client.force_login(self.user)
+        self.client.post(reverse("cart:cart_add", args=[self.product.id]), {"quantity": 1, "override": False})
+
+    def checkout(self, **extra):
+        data = {"full_name": "Shopper", "email": "s@example.com", "phone": "9876543210",
+                "address": "5 Lake Road", "city": "Kolkata", "postal_code": "700029",
+                "payment_method": "cod", "transaction_reference": ""}
+        data.update(extra)
+        return self.client.post(reverse("orders:order_create"), data)
+
+    def test_checkout_prefills_default_address(self):
+        Address.objects.create(user=self.user, full_name="Saved Name", phone="9876543210",
+                               address="9 Saved Lane", city="Delhi", postal_code="110001")
+        response = self.client.get(reverse("orders:order_create"))
+        self.assertContains(response, 'value="9 Saved Lane"')
+        self.assertContains(response, 'name="saved_address"')
+
+    def test_save_address_checkbox_adds_to_address_book_once(self):
+        self.checkout(save_address="1")
+        self.assertEqual(self.user.addresses.count(), 1)
+        self.assertTrue(self.user.addresses.get().is_default)
+        self.client.post(reverse("cart:cart_add", args=[self.product.id]), {"quantity": 1, "override": False})
+        self.checkout(save_address="1")
+        self.assertEqual(self.user.addresses.count(), 1)
+
+    def test_address_not_saved_without_checkbox(self):
+        self.checkout()
+        self.assertEqual(self.user.addresses.count(), 0)

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Edit address | SwiftCart{% endblock %}
+{% block content %}
+<section class="sk-page-head">
+    <div class="sk-container">
+        <nav class="sk-crumbs" aria-label="Breadcrumb"><a href="{% url 'accounts:dashboard' %}">My account</a><i class="bi bi-chevron-right"></i><a href="{% url 'accounts:addresses' %}">Addresses</a><i class="bi bi-chevron-right"></i><span>Edit</span></nav>
+        <h1 class="sk-h2">Edit address</h1>
+    </div>
+</section>
+<section class="sk-section" style="padding-top: 24px">
+    <div class="sk-container" style="max-width: 720px">
+        <form method="post" class="sk-card sk-card-pad">
+            {% include "accounts/_address_form.html" %}
+            <div style="display: flex; gap: 12px; margin-top: 18px">
+                <button class="sk-btn sk-btn--accent" type="submit">Save changes</button>
+                <a class="sk-btn" href="{% url 'accounts:addresses' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
