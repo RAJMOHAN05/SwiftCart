@@ -1,93 +1,96 @@
 {% extends "base.html" %}
-{% block title %}SwiftCart: Essentials, edited.{% endblock %}
+{% block title %}SwiftCart: Shop loud. Save big.{% endblock %}
 {% block content %}
-<section class="sk-ed-hero">
+<section class="sk-hero">
     <div class="sk-container">
-        <span class="sk-kicker">The SwiftCart edit · {% now "Y" %}</span>
-        <h1 class="sk-h1">Essentials, edited.</h1>
-        <p>A short list of things worth owning: headphones, sneakers, skincare and home pieces we’d buy ourselves.</p>
-        <div class="sk-hero-actions">
-            <a class="sk-btn sk-btn--ink" href="#featured">Shop the edit</a>
-            <a class="sk-btn" href="{% url 'store:product_list' %}">All products</a>
+        <div class="sk-hero-copy">
+            <span class="sk-sticker">Fresh drops every week</span>
+            <h1 class="sk-h1">Shop loud.<br><em>Save big.</em></h1>
+            <p>Headphones, sneakers, skincare and home finds at great prices. Free delivery above ₹999.</p>
+            <div class="sk-hero-actions">
+                <a class="sk-btn sk-btn--accent sk-btn--lg" href="{% url 'store:product_list' %}">Start shopping <i class="bi bi-arrow-right"></i></a>
+                <a class="sk-btn sk-btn--lg" href="{% if deal_product or flash_sale %}#deal{% else %}{% url 'store:product_list' %}?sort=price_low{% endif %}">Today’s deals</a>
+            </div>
         </div>
+        {% if featured_products %}
+        <div class="sk-hero-board" aria-label="Featured products">
+            {% for product in featured_products|slice:":3" %}
+            <a class="sk-polaroid sk-polaroid--{{ forloop.counter }}" href="{{ product.get_absolute_url }}">
+                {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>{% endif %}
+                <span class="sk-polaroid-name">{{ product.name }}</span>
+                <b>₹{{ product.price|floatformat:"-2g" }}</b>
+            </a>
+            {% endfor %}
+            <span class="sk-burst" aria-hidden="true">{% if deal_product %}UP TO<br>{{ deal_product.discount_percentage }}%{% else %}NEW<br>DROPS{% endif %}</span>
+        </div>
+        {% endif %}
     </div>
 </section>
 
-{% if featured_products %}
-<div class="sk-container">
-    <div class="sk-strip" aria-label="Featured products">
-        {% for product in featured_products|slice:":4" %}
-        <a href="{{ product.get_absolute_url }}">
-            <span class="sk-strip-media">{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>{% endif %}</span>
-            <span class="sk-strip-meta"><span>{{ product.name }}</span><strong>₹{{ product.price|floatformat:"-2g" }}</strong></span>
-        </a>
-        {% endfor %}
+<div class="sk-ticker">
+    <div class="sk-container">
+        <span>Free delivery above ₹999</span><b aria-hidden="true">✱</b>
+        <span>Code RAJ10 = 10% off</span><b aria-hidden="true">✱</b>
+        <span>Cash on Delivery &amp; UPI</span><b aria-hidden="true">✱</b>
+        <span>Easy returns</span>
     </div>
 </div>
-{% endif %}
-
-{% if deal_product or flash_sale %}
-<section class="sk-spotlight" id="deal">
-    <div class="sk-container">
-        {% if deal_product %}
-        <a class="sk-spotlight-media" href="{{ deal_product.get_absolute_url }}" tabindex="-1" aria-hidden="true">
-            {% if deal_product.image_url %}<img src="{{ deal_product.image_url }}" alt="" loading="lazy">{% endif %}
-        </a>
-        {% endif %}
-        <div class="sk-spotlight-copy">
-            <span class="sk-kicker">{% if deal_product %}Deal of the day{% else %}Limited time{% endif %}</span>
-            {% if deal_product %}
-            <h2 class="sk-h2"><a href="{{ deal_product.get_absolute_url }}">{{ deal_product.name }}</a></h2>
-            {% with blurb=deal_product.short_description|default:deal_product.description %}{% if blurb %}<p>{{ blurb|truncatewords:24 }}</p>{% endif %}{% endwith %}
-            <p class="sk-spotlight-price">₹{{ deal_product.price|floatformat:"-2g" }} <del>₹{{ deal_product.original_price|floatformat:"-2g" }}</del> <span class="sk-badge">−{{ deal_product.discount_percentage }}%</span></p>
-            {% else %}
-            <h2 class="sk-h2">{{ flash_sale.title }}</h2>
-            {% endif %}
-            {% if flash_sale %}
-            <div class="flash-sale-section" data-sale-end="{{ flash_sale.ends_at|date:'c' }}">
-                {% if deal_product %}<p style="margin: 18px 0 0"><strong>{{ flash_sale.title }}</strong> · {{ flash_sale.subtitle }}</p>{% else %}<p style="margin: 18px 0 0" class="sk-muted">{{ flash_sale.subtitle }}</p>{% endif %}
-                <div class="sk-countdown" id="flashCountdown" aria-label="Sale ends in"><div><strong id="countHours">00</strong><span>Hours</span></div><div><strong id="countMinutes">00</strong><span>Minutes</span></div><div><strong id="countSeconds">00</strong><span>Seconds</span></div></div>
-            </div>
-            {% endif %}
-            <div class="sk-spotlight-actions">
-                {% if deal_product %}
-                <form method="post" action="{% url 'cart:cart_add' deal_product.id %}">
-                    {% csrf_token %}<input type="hidden" name="quantity" value="1"><input type="hidden" name="override" value="">
-                    <button class="sk-btn sk-btn--accent" type="submit">Add to cart</button>
-                </form>
-                <a class="sk-btn" href="{{ deal_product.get_absolute_url }}">View details</a>
-                {% else %}
-                <a class="sk-btn sk-btn--accent" href="{{ flash_sale.link }}">Shop deals</a>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-</section>
-{% endif %}
 
 <section class="sk-section">
     <div class="sk-container">
         <div class="sk-section-head">
-            <h2 class="sk-h2">Shop by category</h2>
+            <h2 class="sk-h2">Pick a vibe</h2>
             <a class="sk-link" href="{% url 'store:product_list' %}">All products</a>
         </div>
-        <div class="sk-cat-list">
+        <div class="sk-vibes">
             {% for category in categories %}
-            <a class="sk-cat-row" href="{{ category.get_absolute_url }}">
-                <strong>{{ category.name }}</strong>
-                <span>{% if category.product_count %}{{ category.product_count }} product{{ category.product_count|pluralize }}{% else %}Coming soon{% endif %}<i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            <a class="sk-vibe" href="{{ category.get_absolute_url }}">
+                {% if category.cover_image %}<img src="{{ category.cover_image }}" alt="" loading="lazy">{% else %}<span class="sk-vibe-icon" aria-hidden="true">{{ category.icon }}</span>{% endif %}
+                <span>{{ category.name }}</span>
+                <small>{% if category.product_count %}{{ category.product_count }} product{{ category.product_count|pluralize }}{% else %}Coming soon{% endif %}</small>
             </a>
             {% endfor %}
         </div>
     </div>
 </section>
 
-<section class="sk-band">
+{% if deal_product or flash_sale %}
+<section class="sk-section" id="deal">
     <div class="sk-container">
-        <p>10% off your first order. Code <b>RAJ10</b>.</p>
-        <span>Free delivery above ₹999 · Easy returns · COD &amp; UPI</span>
+        <div class="sk-deal">
+            {% if deal_product %}
+            <a class="sk-deal-media" href="{{ deal_product.get_absolute_url }}">
+                {% if deal_product.image_url %}<img src="{{ deal_product.image_url }}" alt="{{ deal_product.name }}" loading="lazy">{% endif %}
+            </a>
+            {% endif %}
+            <div class="sk-deal-copy">
+                <span class="sk-kicker" style="color: inherit">{% if deal_product %}Deal of the day{% else %}Limited time{% endif %}</span>
+                {% if deal_product %}
+                <h2 class="sk-h2"><a href="{{ deal_product.get_absolute_url }}">{{ deal_product.name }}</a></h2>
+                <p class="sk-deal-price">₹{{ deal_product.price|floatformat:"-2g" }} <del>₹{{ deal_product.original_price|floatformat:"-2g" }}</del> <span class="sk-badge">−{{ deal_product.discount_percentage }}%</span></p>
+                {% endif %}
+                {% if flash_sale %}<p style="margin: 12px 0 0; font-weight: 700"><strong>{{ flash_sale.title }}</strong> · {{ flash_sale.subtitle }}</p>{% endif %}
+            </div>
+            <div class="sk-deal-side">
+                {% if flash_sale %}
+                <div class="flash-sale-section" data-sale-end="{{ flash_sale.ends_at|date:'c' }}">
+                    <span style="display: block; margin-bottom: 8px; font-weight: 800">Ends in</span>
+                    <div class="sk-countdown" id="flashCountdown"><div><strong id="countHours">00</strong><span>Hours</span></div><div><strong id="countMinutes">00</strong><span>Minutes</span></div><div><strong id="countSeconds">00</strong><span>Seconds</span></div></div>
+                </div>
+                {% endif %}
+                {% if deal_product %}
+                <form method="post" action="{% url 'cart:cart_add' deal_product.id %}">
+                    {% csrf_token %}<input type="hidden" name="quantity" value="1"><input type="hidden" name="override" value="">
+                    <button class="sk-btn sk-btn--ink sk-btn--lg sk-btn--block" type="submit"><i class="bi bi-bag-plus"></i> Add to cart</button>
+                </form>
+                {% else %}
+                <a class="sk-btn sk-btn--ink sk-btn--lg" href="{{ flash_sale.link }}">Shop deals</a>
+                {% endif %}
+            </div>
+        </div>
     </div>
 </section>
+{% endif %}
 
 <section class="sk-section" id="featured">
     <div class="sk-container">
@@ -103,7 +106,7 @@
 </section>
 
 {% if recommended_products %}
-<section class="sk-section" style="padding-top: 0">
+<section class="sk-section">
     <div class="sk-container">
         <div class="sk-section-head">
             <div><h2 class="sk-h2">Picked for you</h2><p>Based on your browsing, wishlist, orders and what’s popular.</p></div>
@@ -113,12 +116,24 @@
 </section>
 {% endif %}
 
+<section class="sk-section">
+    <div class="sk-container">
+        <div class="sk-promo">
+            <div>
+                <span class="sk-kicker" style="color: inherit">New here?</span>
+                <h2 class="sk-h2">Take 10% off your first order</h2>
+                <p>Apply the code in your cart before checkout.</p>
+            </div>
+            <span class="sk-coupon">RAJ10</span>
+        </div>
+    </div>
+</section>
+
 {% if new_products %}
-<section class="sk-section" style="padding-top: 0">
+<section class="sk-section">
     <div class="sk-container">
         <div class="sk-section-head">
-            <div><h2 class="sk-h2">New in</h2><p>Fresh arrivals, just landed.</p></div>
-            <a class="sk-link" href="{% url 'store:product_list' %}?sort=newest">See all</a>
+            <div><h2 class="sk-h2">New in store</h2><p>Fresh arrivals ready to become your new favourites.</p></div>
         </div>
         <div class="sk-grid">{% for product in new_products %}<div>{% include "store/_product_card.html" %}</div>{% endfor %}</div>
     </div>

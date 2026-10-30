@@ -26,25 +26,6 @@
         showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2800);
     }
 
-    // Header search icon opens the search bar under the header; Escape closes it.
-    function setupSearchToggle() {
-        const toggle = document.getElementById("searchToggle");
-        const bar = document.getElementById("searchBar");
-        if (!toggle || !bar) return;
-        const setOpen = (open) => {
-            bar.hidden = !open;
-            toggle.setAttribute("aria-expanded", String(open));
-            if (open) document.getElementById("siteSearch")?.focus();
-        };
-        toggle.addEventListener("click", () => setOpen(bar.hidden));
-        bar.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") {
-                setOpen(false);
-                toggle.focus();
-            }
-        });
-    }
-
     function setupTheme() {
         const button = document.getElementById("themeToggle");
         if (!button) return;
@@ -510,7 +491,6 @@
 
     document.addEventListener("DOMContentLoaded", () => {
         setupTheme();
-        setupSearchToggle();
         setupAlerts();
         setupCountdown();
         setupNotifications();

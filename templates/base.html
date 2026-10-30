@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="SwiftCart: fashion, beauty, tech and home deals, delivered fast.">
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#FFF3E0">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <title>{% block title %}SwiftCart Premium{% endblock %}</title>
@@ -22,40 +22,41 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="manifest" href="{% static 'manifest.webmanifest' %}?v=20261031.5">
-    <link rel="apple-touch-icon" href="{% static 'images/pwa-icon.svg' %}?v=20261031.5">
+    <link rel="manifest" href="{% static 'manifest.webmanifest' %}?v=20261031.6">
+    <link rel="apple-touch-icon" href="{% static 'images/pwa-icon.svg' %}?v=20261031.6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     {% block extra_css %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/editorial.css' %}?v=20261031.5">
+    <link rel="stylesheet" href="{% static 'css/sticker.css' %}?v=20261031.6">
     <style>
         /* Critical loader styles prevent raw loader text when an old PWA cache exists. */
-        #pageLoader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;align-content:center;gap:16px;background:#fff;transition:opacity .3s ease,visibility .3s ease}
+        #pageLoader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;align-content:center;gap:14px;background:#f8fafc;transition:opacity .3s ease,visibility .3s ease}
         #pageLoader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-        #pageLoader .loader-brand{font:700 18px/1 system-ui,sans-serif;letter-spacing:.28em;color:#111}
-        #pageLoader .loader-line{width:150px;height:1px;overflow:hidden;background:#e7e7e4}
-        #pageLoader .loader-line i{display:block;width:50%;height:100%;background:#b93a08;animation:criticalLoader 1s infinite ease}
+        #pageLoader .loader-brand{display:flex;align-items:center;gap:10px;font:800 18px/1 system-ui,sans-serif;color:#101828}
+        #pageLoader .loader-brand span{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#b7ff39;color:#101114}
+        #pageLoader .loader-line{width:150px;height:3px;overflow:hidden;border-radius:99px;background:#e4e7ec}
+        #pageLoader .loader-line i{display:block;width:50%;height:100%;background:#6d4aff;animation:criticalLoader 1s infinite ease}
         @keyframes criticalLoader{from{transform:translateX(-110%)}to{transform:translateX(220%)}}
     </style>
     <noscript><style>#pageLoader{display:none!important}</style></noscript>
 </head>
 <body>
-<div class="page-loader" id="pageLoader" aria-hidden="true"><div class="loader-brand">SWIFTCART</div><div class="loader-line"><i></i></div></div>
+<div class="page-loader" id="pageLoader" aria-hidden="true"><div class="loader-brand"><span>S</span><strong>SwiftCart</strong></div><div class="loader-line"><i></i></div></div>
 
 <header class="sk-header">
     <div class="sk-header-row sk-container">
-        <nav class="sk-main-nav" aria-label="Main">
-            <a href="{% url 'store:product_list' %}">Shop</a>
-            <a href="{% url 'store:product_list' %}?sort=newest">New in</a>
-            <a href="{% url 'store:home' %}#deal">Deals</a>
-            <a href="{% url 'store:help' %}">Help</a>
-        </nav>
+        <a class="sk-logo" href="{% url 'store:home' %}" aria-label="SwiftCart home"><span>swift</span>cart</a>
 
-        <a class="sk-logo" href="{% url 'store:home' %}" aria-label="SwiftCart home">SWIFTCART</a>
+        <form class="sk-search" method="get" action="{% url 'store:product_list' %}" role="search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label class="visually-hidden" for="siteSearch">Search products</label>
+            <input id="siteSearch" name="q" value="{{ request.GET.q }}" placeholder="Find your next favourite thing">
+            <button type="submit">Search</button>
+        </form>
 
-        <nav class="sk-nav" aria-label="Account and cart">
-            <button class="sk-nav-pill sk-nav-pill--icon" id="searchToggle" type="button" aria-label="Search" aria-controls="searchBar" aria-expanded="{% if request.GET.q %}true{% else %}false{% endif %}"><i class="bi bi-search"></i></button>
+        <nav class="sk-nav ms-auto" aria-label="Account and cart">
+            <a class="sk-nav-pill sk-nav-pill--text" href="{% url 'store:product_list' %}">Shop</a>
             <button class="sk-nav-pill sk-nav-pill--icon" id="themeToggle" type="button" aria-label="Change theme"><i class="bi bi-moon-stars-fill"></i><span class="theme-label"></span></button>
             {% if user.is_authenticated %}
             <div class="dropdown">
@@ -74,7 +75,7 @@
             </a>
             <div class="dropdown">
                 <button class="sk-nav-pill" data-bs-toggle="dropdown" aria-expanded="false" type="button" aria-label="Account menu">
-                    <span class="sk-avatar">{{ user.username|first|upper }}</span>
+                    <span class="sk-avatar">{{ user.username|first|upper }}</span><span class="sk-nav-pill--text">Me</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li class="sk-menu-head"><strong>{{ user.username }}</strong><small>{{ user.email|default:"SwiftCart customer" }}</small></li>
@@ -98,20 +99,13 @@
                 </ul>
             </div>
             {% else %}
-            <a class="sk-nav-pill sk-nav-pill--icon" href="{% url 'login' %}" aria-label="Log in"><i class="bi bi-person"></i></a>
+            <a class="sk-nav-pill sk-nav-pill--text" href="{% url 'login' %}">Login</a>
             {% endif %}
             <a class="sk-nav-pill sk-nav-pill--cart" href="{% url 'cart:cart_detail' %}" aria-label="Cart, {{ cart|length }} item{{ cart|length|pluralize }}">
-                <i class="bi bi-bag"></i><span class="sk-cart-count">({{ cart|length }})</span>
+                <i class="bi bi-bag"></i><span class="sk-nav-pill--text">Cart</span>
+                {% if cart|length %}<b class="sk-count">{{ cart|length }}</b>{% endif %}
             </a>
         </nav>
-    </div>
-    <div class="sk-search-bar" id="searchBar" {% if not request.GET.q %}hidden{% endif %}>
-        <form class="sk-search sk-container" method="get" action="{% url 'store:product_list' %}" role="search">
-            <i class="bi bi-search" aria-hidden="true"></i>
-            <label class="visually-hidden" for="siteSearch">Search products</label>
-            <input id="siteSearch" name="q" value="{{ request.GET.q }}" placeholder="Search headphones, sneakers, skincare…">
-            <button type="submit">Search</button>
-        </form>
     </div>
 </header>
 
@@ -132,7 +126,7 @@
     <div class="sk-container">
         <div class="sk-footer-grid">
             <div>
-                <span class="sk-footer-logo">SWIFTCART</span>
+                <span class="sk-footer-logo">swiftcart</span>
                 <p>Fashion, beauty, tech and home finds at great prices. Free delivery above ₹999 and easy returns.</p>
                 <button class="sk-footer-install" type="button" data-install-app><i class="bi bi-phone"></i> Install the SwiftCart app</button>
             </div>
@@ -155,7 +149,7 @@
                 </div>
             </div>
             <div>
-                <h2>Categories</h2>
+                <h2>Shop by category</h2>
                 <div class="sk-footer-tags">
                     {% for category in nav_categories %}<a href="{{ category.get_absolute_url }}">{{ category.name }}</a>{% endfor %}
                 </div>
@@ -202,6 +196,6 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{% static 'js/app.js' %}?v=20261031.5"></script>
+<script src="{% static 'js/app.js' %}?v=20261031.6"></script>
 </body>
 </html>

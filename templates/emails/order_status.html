@@ -1,12 +1,12 @@
 <!doctype html>
-<html><body style="margin:0;background:#F2F2F0;font-family:Arial,Helvetica,sans-serif;color:#111111">
+<html><body style="margin:0;background:#FFF3E0;font-family:Arial,Helvetica,sans-serif;color:#1A1612">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:32px 12px">
-<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;background:#FFFFFF;border:1px solid #E7E7E4;overflow:hidden">
-<tr><td style="background:#FFFFFF;border-bottom:1px solid #E7E7E4;padding:24px 32px"><span style="font-size:18px;font-weight:700;letter-spacing:5px">SWIFTCART</span><div style="margin-top:10px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:#B93A08">Order update</div></td></tr>
+<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;background:#FFFFFF;border:2px solid #1A1612;border-radius:24px;overflow:hidden">
+<tr><td style="background:{% if order.status == 'delivered' %}#D8F26B{% elif order.status == 'cancelled' %}#FFFFFF{% else %}#9ED8FF{% endif %};border-bottom:2px solid #1A1612;padding:24px 32px"><span style="display:inline-block;padding:2px 10px;border:2px solid #1A1612;border-radius:10px;background:#FFFFFF;font-size:22px;font-weight:900">swift</span><span style="font-size:22px;font-weight:900"> cart</span><div style="margin-top:10px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px">Order update</div></td></tr>
 <tr><td style="padding:32px">
-<h1 style="margin:0 0 10px;font-size:28px;font-weight:600">Your order {{ order.status_phrase }}</h1>
-<p style="margin:0;line-height:1.6;color:#5C5C58">Order <strong style="color:#111111">#{{ order.id }}</strong> &middot; Tracking <strong style="color:#111111">{{ order.tracking_number }}</strong></p>
-<p style="margin:28px 0 0"><a href="{{ order_url }}" style="display:inline-block;background:#111111;color:#FFFFFF;text-decoration:none;padding:14px 28px;font-weight:600">View tracking timeline</a></p>
+<h1 style="margin:0 0 10px;font-size:28px;font-weight:900">Your order {{ order.status_phrase }}</h1>
+<p style="margin:0;line-height:1.6;color:#5E544A">Order <strong style="color:#1A1612">#{{ order.id }}</strong> &middot; Tracking <strong style="color:#1A1612">{{ order.tracking_number }}</strong></p>
+<p style="margin:28px 0 0"><a href="{{ order_url }}" style="display:inline-block;background:#D9480F;color:#FFFFFF;text-decoration:none;padding:14px 24px;border:2px solid #1A1612;border-radius:999px;font-weight:800">View tracking timeline</a></p>
 </td></tr>
-<tr><td style="padding:16px 32px;background:#111111;color:#C9C9C4;font-size:12px">Questions? Reply in the chat on SwiftCart and our team will help.</td></tr>
+<tr><td style="padding:16px 32px;background:#1A1612;color:#E8DCCB;font-size:12px">Questions? Reply in the chat on SwiftCart and our team will help.</td></tr>
 </table></td></tr></table></body></html>
