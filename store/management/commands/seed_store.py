@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from cart.models import Coupon
-from store.models import Category, Product
+from store.models import Category, FlashSale, Product
 
 class Command(BaseCommand):
     help = "Create premium demo categories, products and coupon"
@@ -39,7 +39,7 @@ class Command(BaseCommand):
                 "stock": 22,
                 "badge": "Best Seller",
                 "featured": True,
-                "image_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/7772548/pexels-photo-7772548.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Electronics",
@@ -52,7 +52,7 @@ class Command(BaseCommand):
                 "stock": 18,
                 "badge": "Trending",
                 "featured": True,
-                "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/18662969/pexels-photo-18662969.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Fashion",
@@ -65,7 +65,7 @@ class Command(BaseCommand):
                 "stock": 30,
                 "badge": "New",
                 "featured": True,
-                "image_url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/12628400/pexels-photo-12628400.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Fashion",
@@ -78,7 +78,7 @@ class Command(BaseCommand):
                 "stock": 45,
                 "badge": "Popular",
                 "featured": False,
-                "image_url": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/8532616/pexels-photo-8532616.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Home",
@@ -91,7 +91,7 @@ class Command(BaseCommand):
                 "stock": 16,
                 "badge": "Editor Pick",
                 "featured": True,
-                "image_url": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/7439756/pexels-photo-7439756.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Home",
@@ -104,7 +104,7 @@ class Command(BaseCommand):
                 "stock": 25,
                 "badge": "",
                 "featured": False,
-                "image_url": "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/34775286/pexels-photo-34775286.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Fashion",
@@ -117,7 +117,7 @@ class Command(BaseCommand):
                 "stock": 50,
                 "badge": "Formal Edit",
                 "featured": True,
-                "image_url": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/10952733/pexels-photo-10952733.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Home",
@@ -130,7 +130,7 @@ class Command(BaseCommand):
                 "stock": 42,
                 "badge": "Beauty Pick",
                 "featured": False,
-                "image_url": "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/7691112/pexels-photo-7691112.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
 
             {
@@ -144,7 +144,7 @@ class Command(BaseCommand):
                 "stock": 18,
                 "featured": True,
                 "badge": "Best Seller",
-                "image_url": "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/10133274/pexels-photo-10133274.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Fashion",
@@ -157,7 +157,7 @@ class Command(BaseCommand):
                 "stock": 14,
                 "featured": True,
                 "badge": "Trending",
-                "image_url": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/5840463/pexels-photo-5840463.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Fashion",
@@ -170,7 +170,7 @@ class Command(BaseCommand):
                 "stock": 20,
                 "featured": False,
                 "badge": "Office Edit",
-                "image_url": "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/9464625/pexels-photo-9464625.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Beauty",
@@ -183,7 +183,7 @@ class Command(BaseCommand):
                 "stock": 35,
                 "featured": True,
                 "badge": "Beauty Pick",
-                "image_url": "https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/16378487/pexels-photo-16378487.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Beauty",
@@ -196,7 +196,7 @@ class Command(BaseCommand):
                 "stock": 28,
                 "featured": True,
                 "badge": "Popular",
-                "image_url": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/7256102/pexels-photo-7256102.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Beauty",
@@ -209,7 +209,7 @@ class Command(BaseCommand):
                 "stock": 32,
                 "featured": False,
                 "badge": "Skin Care",
-                "image_url": "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/8101534/pexels-photo-8101534.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Electronics",
@@ -222,7 +222,7 @@ class Command(BaseCommand):
                 "stock": 24,
                 "featured": True,
                 "badge": "Hot Deal",
-                "image_url": "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/33797659/pexels-photo-33797659.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Electronics",
@@ -235,7 +235,7 @@ class Command(BaseCommand):
                 "stock": 30,
                 "featured": False,
                 "badge": "Work Essential",
-                "image_url": "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/5931186/pexels-photo-5931186.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Electronics",
@@ -248,7 +248,7 @@ class Command(BaseCommand):
                 "stock": 16,
                 "featured": True,
                 "badge": "Travel Pick",
-                "image_url": "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/10104285/pexels-photo-10104285.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Footwear",
@@ -261,7 +261,7 @@ class Command(BaseCommand):
                 "stock": 19,
                 "featured": True,
                 "badge": "Sports Pick",
-                "image_url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/1456733/pexels-photo-1456733.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Footwear",
@@ -274,7 +274,7 @@ class Command(BaseCommand):
                 "stock": 22,
                 "featured": False,
                 "badge": "Comfort",
-                "image_url": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/18255345/pexels-photo-18255345.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Home",
@@ -287,7 +287,7 @@ class Command(BaseCommand):
                 "stock": 17,
                 "featured": False,
                 "badge": "Home Favourite",
-                "image_url": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/28536693/pexels-photo-28536693.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Home",
@@ -300,7 +300,7 @@ class Command(BaseCommand):
                 "stock": 27,
                 "featured": False,
                 "badge": "Daily Essential",
-                "image_url": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/7815021/pexels-photo-7815021.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Accessories",
@@ -313,7 +313,7 @@ class Command(BaseCommand):
                 "stock": 15,
                 "featured": True,
                 "badge": "Style Pick",
-                "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/6349111/pexels-photo-6349111.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Accessories",
@@ -326,7 +326,7 @@ class Command(BaseCommand):
                 "stock": 21,
                 "featured": True,
                 "badge": "College Pick",
-                "image_url": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80",
+                "image_url": "https://images.pexels.com/photos/3731256/pexels-photo-3731256.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
         ]
 
@@ -363,5 +363,9 @@ class Command(BaseCommand):
                 "active": True,
             },
         )
+
+        # Only create the demo sale once, so re-running the seed never resets its timer.
+        if not FlashSale.objects.exists():
+            FlashSale.objects.create(ends_at=timezone.now() + timedelta(days=3))
 
         self.stdout.write(self.style.SUCCESS("Premium demo store and RAJ10 coupon created."))

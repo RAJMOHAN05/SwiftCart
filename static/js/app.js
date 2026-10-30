@@ -7,7 +7,7 @@
     window.addEventListener("beforeinstallprompt", (event) => {
         event.preventDefault();
         deferredInstallPrompt = event;
-        document.getElementById("installAppButton")?.classList.add("install-ready");
+        document.querySelectorAll("[data-install-app]").forEach((button) => button.classList.add("install-ready"));
     });
 
     function csrfToken() {
@@ -70,8 +70,15 @@
         const hours = document.getElementById("countHours");
         const minutes = document.getElementById("countMinutes");
         const seconds = document.getElementById("countSeconds");
+        let timer;
         const tick = () => {
-            let remaining = Math.max(0, end - Date.now());
+            let remaining = end - Date.now();
+            if (!(remaining > 0)) {
+                // The sale is over: remove the banner instead of showing 00:00:00.
+                sale.remove();
+                window.clearInterval(timer);
+                return;
+            }
             const hourValue = Math.floor(remaining / 3600000);
             remaining %= 3600000;
             const minuteValue = Math.floor(remaining / 60000);
@@ -80,8 +87,8 @@
             minutes.textContent = String(minuteValue).padStart(2, "0");
             seconds.textContent = String(secondValue).padStart(2, "0");
         };
+        timer = window.setInterval(tick, 1000);
         tick();
-        window.setInterval(tick, 1000);
     }
 
     function notificationElement(item) {
@@ -266,6 +273,9 @@
         toggle.addEventListener("click", () =>
             windowElement.classList.contains("open") ? hide() : open()
         );
+        document.querySelectorAll("[data-open-chat]").forEach((button) =>
+            button.addEventListener("click", open)
+        );
         close.addEventListener("click", hide);
 
         const send = async (message) => {
@@ -371,7 +381,7 @@
     }
 
     function setupPwa() {
-        const installButton = document.getElementById("installAppButton");
+        const installButtons = document.querySelectorAll("[data-install-app]");
         const installModalElement = document.getElementById("installHelpModal");
         const installMessage = document.getElementById("installHelpMessage");
         const installSteps = document.getElementById("installHelpSteps");
@@ -393,19 +403,11 @@
             }
         };
 
+        // Install options are pointless once the app is installed, so hide them.
         const updateButton = () => {
-            if (!installButton) return;
-            const label = installButton.querySelector("span");
-            const icon = installButton.querySelector("i");
-            if (isInstalled()) {
-                installButton.classList.add("app-installed");
-                label.textContent = "Installed";
-                icon.className = "bi bi-check2-circle";
-            } else {
-                installButton.classList.remove("app-installed");
-                label.textContent = "Install App";
-                icon.className = "bi bi-phone";
-            }
+            installButtons.forEach((button) => {
+                button.hidden = isInstalled();
+            });
         };
 
         updateButton();
@@ -423,7 +425,7 @@
                 window.location.reload();
             });
         }
-        installButton?.addEventListener("click", async () => {
+        const install = async () => {
             if (isInstalled()) {
                 showToast("SwiftCart is already installed on this device.");
                 return;
@@ -435,14 +437,15 @@
             deferredInstallPrompt.prompt();
             const choice = await deferredInstallPrompt.userChoice;
             deferredInstallPrompt = null;
-            installButton.classList.remove("install-ready");
+            installButtons.forEach((button) => button.classList.remove("install-ready"));
             if (choice.outcome === "accepted") {
                 showToast("Installing SwiftCart...");
             } else {
                 showToast("Installation was cancelled. You can try again anytime.");
                 openInstallHelp();
             }
-        });
+        };
+        installButtons.forEach((button) => button.addEventListener("click", install));
         window.addEventListener("appinstalled", () => {
             deferredInstallPrompt = null;
             updateButton();
@@ -463,10 +466,13 @@
         setupPwa();
     });
 
-    window.addEventListener("load", () => {
-        window.setTimeout(
-            () => document.getElementById("pageLoader")?.classList.add("is-hidden"),
-            180
-        );
-    });
+    // Hide the loader once the page is usable; images keep loading in the background.
+    function hideLoader() {
+        document.getElementById("pageLoader")?.classList.add("is-hidden");
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", hideLoader);
+    } else {
+        hideLoader();
+    }
 })();

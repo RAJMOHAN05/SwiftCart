@@ -1,20 +1,19 @@
-from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, FloatField, Q, Value
+from django.db.models import Avg, Count, FloatField, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from cart.forms import CartAddProductForm
 
 from .forms import ReviewForm
-from .models import Category, Product, RecentlyViewed, Review, WishlistItem
+from .models import Category, FlashSale, Product, RecentlyViewed, Review, WishlistItem
 from .recommendations import get_recommendations
 
 
@@ -74,20 +73,37 @@ def _remember_product(request, product):
 
 
 def home(request):
-    featured_products = _catalogue().filter(featured=True)[:8]
-    new_products = _catalogue().order_by("-created_at")[:8]
-    recommended_products = get_recommendations(request, limit=4)
+    # Each home section skips products already shown above it, so nothing repeats.
+    featured_products = list(_catalogue().filter(featured=True)[:8])
+    shown_ids = {product.id for product in featured_products}
+    recommended_products = get_recommendations(request, limit=4, exclude_ids=shown_ids)
+    shown_ids.update(product.id for product in recommended_products)
+    new_products = _catalogue().exclude(id__in=shown_ids).order_by("-created_at")[:8]
+    cover_image = (
+        Product.objects.filter(category=OuterRef("pk"), available=True)
+        .exclude(image_url="")
+        .order_by("-featured", "-created_at")
+        .values("image_url")[:1]
+    )
+    categories = Category.objects.annotate(
+        product_count=Count("products", filter=Q(products__available=True)),
+        cover_image=Subquery(cover_image),
+    ).order_by("-product_count", "name")
     return render(
         request,
         "store/home.html",
         {
-            "categories": Category.objects.all(),
+            "categories": categories,
             "featured_products": featured_products,
             "new_products": new_products,
             "recommended_products": recommended_products,
-            "flash_sale_end": timezone.now() + timedelta(hours=8),
+            "flash_sale": FlashSale.current(),
         },
     )
+
+
+def help_center(request):
+    return render(request, "store/help.html", {"support_email": settings.SUPPORT_EMAIL})
 
 
 def product_list(request, category_slug=None):

@@ -12,14 +12,14 @@
     <div class="product-detail-grid">
         <div class="product-detail-media">
             {% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% endif %}
-            {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}">{% else %}<div class="image-fallback">📦</div>{% endif %}
+            {% if product.image_url %}<img class="detail-media-backdrop" src="{{ product.image_url }}" alt="" aria-hidden="true"><img class="detail-media-main" src="{{ product.image_url }}" alt="{{ product.name }}" fetchpriority="high">{% else %}<div class="image-fallback">📦</div>{% endif %}
         </div>
         <div class="product-detail-copy">
             <span class="product-category">{{ product.category.name }}</span>
             <h1>{{ product.name }}</h1>
-            <div class="detail-rating"><span>★</span><strong>{{ product.average_rating }}</strong><a href="#reviews">{{ product.review_count }} reviews</a></div>
+            <div class="detail-rating">{% if product.review_count %}<span>★</span><strong>{{ product.average_rating }}</strong><a href="#reviews">{{ product.review_count }} review{{ product.review_count|pluralize }}</a>{% else %}<a href="#reviews">No reviews yet</a>{% endif %}</div>
             <p class="detail-lead">{{ product.short_description }}</p>
-            <div class="detail-price"><strong>₹{{ product.price }}</strong>{% if product.original_price %}<del>₹{{ product.original_price }}</del>{% endif %}{% if product.discount_percentage %}<span>Save {{ product.discount_percentage }}%</span>{% endif %}</div>
+            <div class="detail-price"><strong>₹{{ product.price|floatformat:"-2g" }}</strong>{% if product.original_price %}<del>₹{{ product.original_price|floatformat:"-2g" }}</del>{% endif %}{% if product.discount_percentage %}<span>Save {{ product.discount_percentage }}%</span>{% endif %}</div>
             <p class="stock-copy {% if product.in_stock %}in-stock{% else %}out-stock{% endif %}"><i class="bi {% if product.in_stock %}bi-check-circle-fill{% else %}bi-x-circle-fill{% endif %}"></i>{% if product.in_stock %}In stock — {{ product.stock }} available{% else %}Currently unavailable{% endif %}</p>
             <p class="detail-description">{{ product.description }}</p>
 

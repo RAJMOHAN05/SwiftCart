@@ -3,6 +3,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Avg
 from django.urls import reverse
+from django.utils import timezone
 
 class Category(models.Model):
     name = models.CharField(max_length=120, unique=True)
@@ -152,3 +153,24 @@ class RecentlyViewed(models.Model):
 
     def __str__(self):
         return self.product.name
+
+
+class FlashSale(models.Model):
+    title = models.CharField(max_length=80, default="Flash sale is live")
+    subtitle = models.CharField(max_length=160, default="Popular picks at special prices while stocks last.")
+    link = models.CharField(max_length=255, default="/shop/?sort=price_low", help_text="Where the Shop deals button goes.")
+    starts_at = models.DateTimeField(default=timezone.now)
+    ends_at = models.DateTimeField()
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["ends_at"]
+
+    def __str__(self):
+        return self.title
+
+    @classmethod
+    def current(cls):
+        """The running sale that ends soonest, or None when no sale is live."""
+        now = timezone.now()
+        return cls.objects.filter(active=True, starts_at__lte=now, ends_at__gt=now).first()

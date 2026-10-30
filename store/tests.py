@@ -1,9 +1,11 @@
+from datetime import timedelta
 from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from orders.models import Order, OrderItem
-from .models import Category, Product, Review, WishlistItem
+from .models import Category, FlashSale, Product, Review, WishlistItem
 
 class StoreTests(TestCase):
     def setUp(self):
@@ -160,7 +162,7 @@ class StoreTests(TestCase):
 
     def test_dark_mode_contrast_patch_is_present(self):
         response = self.client.get(reverse("store:product_list"))
-        self.assertContains(response, "20260731.6")
+        self.assertContains(response, "20261030.4")
         with open("static/css/style.css", encoding="utf-8") as stylesheet:
             css = stylesheet.read()
         self.assertIn('html[data-theme="dark"] .page-hero', css)
@@ -171,10 +173,65 @@ class StoreTests(TestCase):
 
     def test_pwa_install_fallback_and_cache_upgrade_are_present(self):
         response = self.client.get(reverse("store:home"))
-        self.assertContains(response, 'id="installAppButton"')
+        self.assertContains(response, "data-install-app")
         self.assertContains(response, 'id="installHelpModal"')
-        self.assertContains(response, "20260731.6")
+        self.assertContains(response, "20261030.4")
         worker = self.client.get(reverse("service_worker"))
         self.assertEqual(worker.status_code, 200)
-        self.assertContains(worker, "swiftcart-phase2-v6")
+        self.assertContains(worker, "swiftcart-phase2-v10")
         self.assertContains(worker, "networkFirst")
+
+
+class HomeSectionTests(TestCase):
+    def test_home_sections_do_not_repeat_products(self):
+        category = Category.objects.create(name="Mixed", slug="mixed")
+        for index in range(20):
+            Product.objects.create(
+                category=category,
+                name=f"Item {index}",
+                slug=f"item-{index}",
+                price=Decimal("100.00"),
+                stock=5,
+                featured=index < 10,
+            )
+        response = self.client.get(reverse("store:home"))
+        sections = [
+            [product.id for product in response.context["featured_products"]],
+            [product.id for product in response.context["recommended_products"]],
+            [product.id for product in response.context["new_products"]],
+        ]
+        all_ids = [product_id for section in sections for product_id in section]
+        self.assertEqual(len(all_ids), len(set(all_ids)))
+        self.assertEqual([len(section) for section in sections], [8, 4, 8])
+
+
+class FlashSaleTests(TestCase):
+    def test_running_sale_is_shown_with_its_real_end_time(self):
+        ends_at = timezone.now() + timedelta(hours=30)
+        FlashSale.objects.create(title="Diwali deals", ends_at=ends_at)
+        response = self.client.get(reverse("store:home"))
+        self.assertContains(response, "Diwali deals")
+        self.assertContains(response, timezone.localtime(ends_at).isoformat())
+
+    def test_no_banner_when_sale_is_over_inactive_or_missing(self):
+        response = self.client.get(reverse("store:home"))
+        self.assertNotContains(response, "flash-sale-section")
+        FlashSale.objects.create(title="Ended sale", ends_at=timezone.now() - timedelta(minutes=1))
+        FlashSale.objects.create(title="Paused sale", ends_at=timezone.now() + timedelta(days=1), active=False)
+        FlashSale.objects.create(title="Future sale", starts_at=timezone.now() + timedelta(days=1), ends_at=timezone.now() + timedelta(days=2))
+        response = self.client.get(reverse("store:home"))
+        self.assertNotContains(response, "flash-sale-section")
+
+
+class HelpPageTests(TestCase):
+    def test_help_page_and_footer_links(self):
+        Category.objects.create(name="Audio", slug="audio")
+        response = self.client.get(reverse("store:help"))
+        self.assertEqual(response.status_code, 200)
+        for anchor in ['id="delivery"', 'id="returns"', 'id="payments"', 'id="contact"']:
+            self.assertContains(response, anchor)
+        help_url = reverse("store:help")
+        self.assertContains(response, f'href="{help_url}#returns"')
+        self.assertContains(response, "data-open-chat")
+        self.assertContains(response, 'href="/category/audio/"')
+        self.assertNotContains(response, "Popular brands")

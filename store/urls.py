@@ -11,6 +11,7 @@ urlpatterns = [
     path("shop/", views.product_list, name="product_list"),
     path("category/<slug:category_slug>/", views.product_list, name="product_list_by_category"),
     path("product/<int:id>/<slug:slug>/", views.product_detail, name="product_detail"),
+    path("help/", views.help_center, name="help"),
     path("wishlist/", views.wishlist, name="wishlist"),
     path("wishlist/toggle/<int:product_id>/", views.toggle_wishlist, name="toggle_wishlist"),
     path("review/add/<int:product_id>/", views.add_review, name="add_review"),

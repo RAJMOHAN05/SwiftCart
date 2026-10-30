@@ -1,49 +1,88 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}SwiftCart — Premium Shopping{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}?v=20261030.2">{% endblock %}
 {% block content %}
-<section class="hero-section phase1-hero">
+<section class="sc-hero">
   <div class="container">
-    <div class="hero-grid">
-      <div class="hero-copy reveal-on-scroll">
-        <span class="eyebrow"><i class="bi bi-stars"></i> Premium collection 2026</span>
-        <h1>Everyday essentials,<br><span>beautifully selected.</span></h1>
-        <p>Shop trusted fashion, beauty, electronics and lifestyle products through a clean, secure and effortless experience.</p>
-        <div class="hero-actions">
-          <a class="primary-cta" href="{% url 'store:product_list' %}">Explore collection <i class="bi bi-arrow-right"></i></a>
-          <a class="secondary-cta" href="#featured">View featured</a>
+    <div class="sc-hero-grid">
+      <div class="sc-hero-copy">
+        <a class="sc-hero-announce" href="{% url 'store:product_list' %}?sort=price_low">
+          <span class="sc-hero-announce-tag">New</span>
+          <span><span class="sc-hero-announce-long">Season sale is live &middot; e</span><span class="sc-hero-announce-short">E</span>xtra 10% off with <strong>RAJ10</strong></span>
+          <i class="bi bi-arrow-right"></i>
+        </a>
+        <h1>Shop smarter.<br><span>Live better.</span></h1>
+        <p>Handpicked fashion, beauty, electronics and home essentials from brands you trust &mdash; delivered fast, with easy returns.</p>
+        <div class="sc-hero-actions">
+          <a class="sc-btn sc-btn-primary" href="{% url 'store:product_list' %}">Start shopping <i class="bi bi-arrow-right"></i></a>
+          <a class="sc-btn sc-btn-ghost" href="#featured"><i class="bi bi-stars"></i> Featured picks</a>
         </div>
-        <div class="trust-row">
-          <div><strong>100%</strong><span>Secure checkout</span></div>
-          <div><strong>4.8/5</strong><span>Customer rating</span></div>
-          <div><strong>Easy</strong><span>Returns & tracking</span></div>
+        {% if nav_categories %}
+        <div class="sc-hero-chips" aria-label="Popular categories">
+          {% for category in nav_categories %}<a href="{{ category.get_absolute_url }}"><span>{{ category.icon }}</span>{{ category.name }}</a>{% endfor %}
         </div>
+        {% endif %}
+        <ul class="sc-hero-perks">
+          <li><i class="bi bi-truck"></i><span><strong>Free delivery</strong>On orders above ₹999</span></li>
+          <li><i class="bi bi-shield-check"></i><span><strong>Secure checkout</strong>COD &amp; UPI</span></li>
+          <li><i class="bi bi-arrow-repeat"></i><span><strong>Easy returns</strong>Hassle-free</span></li>
+        </ul>
       </div>
-      <div class="hero-visual reveal-on-scroll">
-        <div class="hero-glow"></div>
-        <div class="hero-orb"></div>
-        <div class="floating-card card-one"><span class="float-icon"><i class="bi bi-headphones"></i></span><span><small>Top category</small>Premium audio</span></div>
-        <div class="floating-card card-two"><span class="float-icon"><i class="bi bi-stars"></i></span><span><small>Curated daily</small>Smart lifestyle</span></div>
-        <div class="hero-product">
-          <div class="hero-product-top"><div class="hero-product-icon"><i class="bi bi-bag-check"></i></div><span class="live-pill"><i></i> Selected</span></div>
-          <span>SWIFTCART EDIT</span>
-          <h2>Quality you can trust</h2>
-          <p>Use coupon <strong>RAJ10</strong> for 10% off.</p>
-          <div class="hero-mini-products"><span>Fashion</span><span>Beauty</span><span>Tech</span></div>
+
+      <div class="sc-hero-visual">
+        <div class="sc-hero-blob" aria-hidden="true"></div>
+        {% with hero_items=featured_products|slice:":3" %}
+        <div class="sc-hero-gallery">
+          {% for product in hero_items %}
+          <a class="sc-hero-tile sc-hero-tile-{{ forloop.counter }}" href="{{ product.get_absolute_url }}">
+            {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">{% else %}<span class="sc-hero-fallback">{{ product.category.icon }}</span>{% endif %}
+            {% if product.discount_percentage %}<span class="sc-hero-discount">-{{ product.discount_percentage }}%</span>{% endif %}
+            <span class="sc-hero-tile-info">
+              <small>{{ product.category.name }}</small>
+              <strong>{{ product.name }}</strong>
+              <b>₹{{ product.price|floatformat:"-2g" }}{% if product.original_price %} <del>₹{{ product.original_price|floatformat:"-2g" }}</del>{% endif %}</b>
+            </span>
+          </a>
+          {% endfor %}
+        </div>
+        {% endwith %}
+        <div class="sc-hero-float sc-hero-float-coupon">
+          <span class="sc-hero-float-icon"><i class="bi bi-ticket-perforated"></i></span>
+          <span><small>First order</small><strong>10% off &middot; RAJ10</strong></span>
+        </div>
+        <div class="sc-hero-float sc-hero-float-delivery">
+          <span class="sc-hero-float-icon"><i class="bi bi-lightning-charge-fill"></i></span>
+          <span><small>Live tracking</small><strong>Fast delivery</strong></span>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="brand-marquee" aria-label="Popular brands">
- <div class="container"><span>Popular brands</span><div><b>NIKE</b><b>ADIDAS</b><b>LEVI'S</b><b>MAYBELLINE</b><b>DOT &amp; KEY</b><b>PUMA</b></div></div>
-</section>
-
-<section class="section-space category-showcase">
+<section class="sc-categories">
  <div class="container">
-  <div class="section-heading reveal-on-scroll"><div><span class="section-kicker">Shop your way</span><h2>Popular categories</h2><p>Everything you need, arranged to help you find it faster.</p></div><a href="{% url 'store:product_list' %}">View all products <i class="bi bi-arrow-right"></i></a></div>
-  <div class="category-grid">
-   {% for category in categories %}<a class="premium-category-card reveal-on-scroll" href="{{ category.get_absolute_url }}"><span class="category-icon">{{ category.icon }}</span><div><h3>{{ category.name }}</h3><p>{{ category.description }}</p></div><i class="bi bi-arrow-up-right"></i></a>{% endfor %}
+  <div class="sc-cat-head reveal-on-scroll">
+   <div>
+    <span class="section-kicker">Shop your way</span>
+    <h2>Popular categories</h2>
+    <p>Everything you need, arranged to help you find it faster.</p>
+   </div>
+   <a class="sc-cat-all" href="{% url 'store:product_list' %}">View all products <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="sc-cat-grid">
+   {% for category in categories %}
+   <a class="sc-cat-card reveal-on-scroll{% if not category.cover_image %} is-empty{% endif %}" href="{{ category.get_absolute_url }}">
+    {% if category.cover_image %}<img src="{{ category.cover_image }}" alt="" loading="lazy" decoding="async">{% else %}<span class="sc-cat-emoji" aria-hidden="true">{{ category.icon }}</span>{% endif %}
+    <span class="sc-cat-icon" aria-hidden="true">{{ category.icon }}</span>
+    <span class="sc-cat-body">
+     <span class="sc-cat-count">{% if category.product_count %}{{ category.product_count }} product{{ category.product_count|pluralize }}{% else %}Coming soon{% endif %}</span>
+     <strong>{{ category.name }}</strong>
+     <small>{{ category.description }}</small>
+    </span>
+    <span class="sc-cat-arrow" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
+   </a>
+   {% endfor %}
   </div>
  </div>
 </section>
@@ -55,11 +94,11 @@
  </div>
 </section>
 
-<section class="container flash-sale-section reveal-on-scroll" data-sale-end="{{ flash_sale_end|date:'c' }}">
- <div class="flash-copy"><span class="eyebrow">Limited time</span><h2>Flash sale is live</h2><p>Popular picks at special prices while stocks last.</p></div>
- <div class="countdown-grid" id="flashCountdown"><div><strong id="countHours">08</strong><span>Hours</span></div><div><strong id="countMinutes">00</strong><span>Minutes</span></div><div><strong id="countSeconds">00</strong><span>Seconds</span></div></div>
- <a href="{% url 'store:product_list' %}?sort=price_low" class="btn-premium">Shop deals <i class="bi bi-arrow-right"></i></a>
-</section>
+{% if flash_sale %}<section class="container flash-sale-section reveal-on-scroll" data-sale-end="{{ flash_sale.ends_at|date:'c' }}">
+ <div class="flash-copy"><span class="eyebrow">Limited time</span><h2>{{ flash_sale.title }}</h2><p>{{ flash_sale.subtitle }}</p></div>
+ <div class="countdown-grid" id="flashCountdown"><div><strong id="countHours">00</strong><span>Hours</span></div><div><strong id="countMinutes">00</strong><span>Minutes</span></div><div><strong id="countSeconds">00</strong><span>Seconds</span></div></div>
+ <a href="{{ flash_sale.link }}" class="btn-premium">Shop deals <i class="bi bi-arrow-right"></i></a>
+</section>{% endif %}
 
 {% if recommended_products %}<section class="section-space recommendation-section"><div class="container"><div class="section-heading reveal-on-scroll"><div><span class="section-kicker"><i class="bi bi-stars"></i> AI-powered picks</span><h2>Recommended for you</h2><p>Our hybrid engine blends your browsing, wishlist, purchases, ratings and store trends.</p></div><span class="ai-engine-pill"><i class="bi bi-cpu"></i> Explainable recommendations</span></div><div class="row g-4">{% for product in recommended_products %}<div class="col-sm-6 col-xl-3 reveal-on-scroll">{% include "store/_product_card.html" with product=product %}</div>{% endfor %}</div></div></section>{% endif %}
 
