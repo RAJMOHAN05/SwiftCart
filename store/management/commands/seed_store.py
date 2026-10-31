@@ -107,7 +107,7 @@ class Command(BaseCommand):
                 "stock": 22,
                 "badge": "Best Seller",
                 "featured": True,
-                "image_url": "https://images.pexels.com/photos/7772548/pexels-photo-7772548.jpeg?auto=compress&cs=tinysrgb&w=900",
+                "image_url": "https://images.pexels.com/photos/8597722/pexels-photo-8597722.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
             {
                 "category": "Electronics",

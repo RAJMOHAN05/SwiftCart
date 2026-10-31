@@ -330,7 +330,7 @@ img { max-width: 100%; }
 .sk-pdp-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: start; }
 .sk-pdp-media { position: sticky; top: 112px; display: grid; place-items: center; aspect-ratio: 1 / 1; padding: 8%; border: 2px solid var(--sk-line); border-radius: 40px; background: var(--sk-sky); box-shadow: var(--sk-shadow-lg); }
 .sk-pdp-media { min-height: 0; overflow: hidden; }
-.sk-pdp-media img { position: absolute; inset: 8%; width: 84%; height: 84%; border: 2px solid #1A1612; border-radius: 28px; object-fit: contain; background: #FFFFFF; transform: rotate(-2deg); }
+.sk-pdp-media img { position: absolute; inset: 8%; width: 84%; height: 84%; border: 2px solid #1A1612; border-radius: 28px; object-fit: cover; background: #FFFFFF; transform: rotate(-2deg); }
 .sk-pdp-media .sk-sticker { position: absolute; top: 22px; left: 22px; z-index: 2; }
 .sk-pdp-media .sk-burst { z-index: 2; }
 .sk-pdp-media .sk-burst { right: 22px; bottom: 22px; width: 96px; height: 96px; }
