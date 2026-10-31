@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Brand, Category, FlashSale, Notification, Product, RecentlyViewed, Review, WishlistItem
+from .models import Brand, Category, ProductImage, FlashSale, Notification, Product, RecentlyViewed, Review, WishlistItem
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -12,8 +12,16 @@ class BrandAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     search_fields = ["name"]
 
+class ProductImageInline(admin.TabularInline):
+    model = ProductImage
+    extra = 1
+    fields = ["image_url", "position"]
+    verbose_name = "gallery photo"
+    verbose_name_plural = "Gallery photos (shown after the main image)"
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
+    inlines = [ProductImageInline]
     list_display = [
         "name", "category", "brand", "price", "original_price",
         "stock", "featured", "available",

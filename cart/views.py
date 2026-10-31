@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -13,19 +14,35 @@ def cart_add(request, product_id):
     cart = Cart(request)
     product = get_object_or_404(Product, id=product_id, available=True)
     form = CartAddProductForm(request.POST)
-    if form.is_valid():
+    # Product cards and the product page add in the background and stay on the page.
+    is_ajax = request.headers.get("x-requested-with") == "XMLHttpRequest"
+    added = False
+    if not form.is_valid():
+        message = "Choose a quantity between 1 and 10."
+    else:
         quantity = form.cleaned_data["quantity"]
         in_cart = cart.cart.get(str(product.id), {}).get("quantity", 0)
         new_quantity = quantity if form.cleaned_data["override"] else in_cart + quantity
         if new_quantity > product.stock:
-            messages.error(request, f"Only {product.stock} units are available.")
+            message = f"Only {product.stock} units are available."
         else:
             cart.add(
                 product=product,
                 quantity=quantity,
                 override_quantity=form.cleaned_data["override"],
             )
-            messages.success(request, f"{product.name} added to cart.")
+            added = True
+            message = f"{product.name} added to cart."
+
+    if is_ajax:
+        return JsonResponse(
+            {"added": added, "message": message, "count": len(cart)},
+            status=200 if added else 400,
+        )
+    if added:
+        messages.success(request, message)
+    elif form.is_valid():
+        messages.error(request, message)
     return redirect("cart:cart_detail")
 
 @require_POST

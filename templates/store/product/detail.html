@@ -14,11 +14,26 @@
 <section class="sk-pdp">
 <div class="sk-container">
     <div class="sk-pdp-grid">
-        <div class="sk-pdp-media">
-            {% if product.badge %}<span class="sk-sticker">{{ product.badge }}</span>{% endif %}
-            {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" fetchpriority="high">{% else %}<span class="sk-product-fallback" aria-hidden="true">{{ product.category.icon }}</span>{% endif %}
-            {% if product.discount_percentage %}<span class="sk-burst" aria-hidden="true">SAVE<br>{{ product.discount_percentage }}%</span>{% endif %}
+        {% with gallery=product.gallery %}
+        <div class="sk-pdp-gallery" data-gallery>
+            <div class="sk-pdp-media">
+                {% if product.badge %}<span class="sk-sticker">{{ product.badge }}</span>{% endif %}
+                {% if gallery %}<img src="{{ gallery.0 }}" alt="{{ product.name }}{% if gallery|length > 1 %}, photo 1 of {{ gallery|length }}{% endif %}" fetchpriority="high" data-gallery-main>{% else %}<span class="sk-product-fallback" aria-hidden="true">{{ product.category.icon }}</span>{% endif %}
+                {% if product.discount_percentage %}<span class="sk-burst" aria-hidden="true">SAVE<br>{{ product.discount_percentage }}%</span>{% endif %}
+                {% if gallery|length > 1 %}
+                <button class="sk-pdp-arrow sk-pdp-arrow--prev" type="button" data-gallery-step="-1" aria-label="Previous photo"><i class="bi bi-chevron-left"></i></button>
+                <button class="sk-pdp-arrow sk-pdp-arrow--next" type="button" data-gallery-step="1" aria-label="Next photo"><i class="bi bi-chevron-right"></i></button>
+                {% endif %}
+            </div>
+            {% if gallery|length > 1 %}
+            <div class="sk-pdp-thumbs" role="group" aria-label="Product photos">
+                {% for url in gallery %}
+                <button class="sk-pdp-thumb {% if forloop.first %}active{% endif %}" type="button" data-gallery-thumb="{{ url }}" aria-label="Show photo {{ forloop.counter }} of {{ gallery|length }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><img src="{{ url }}" alt="" loading="lazy"></button>
+                {% endfor %}
+            </div>
+            {% endif %}
         </div>
+        {% endwith %}
         <div class="sk-pdp-copy">
             <span class="sk-kicker">{{ product.category.name }}{% if product.brand %} · <a class="sk-pdp-brand" href="{{ product.brand.get_absolute_url }}">{{ product.brand.name }}</a>{% endif %}</span>
             <h1>{{ product.name }}</h1>
@@ -29,7 +44,7 @@
             {% if product.description %}<p class="sk-pdp-desc">{{ product.description }}</p>{% endif %}
 
             {% if product.in_stock %}
-            <form method="post" action="{% url 'cart:cart_add' product.id %}" class="sk-buy">
+            <form method="post" action="{% url 'cart:cart_add' product.id %}" class="sk-buy js-cart-form">
                 {% csrf_token %}
                 <label class="sk-field">Quantity {{ cart_product_form.quantity }}</label>{{ cart_product_form.override }}
                 <button class="sk-btn sk-btn--accent sk-btn--lg" type="submit"><i class="bi bi-bag-plus"></i> Add to cart</button>

@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 from orders.models import Order, OrderItem
-from .models import Brand, Category, FlashSale, Product, Review, WishlistItem
+from .models import Brand, Category, FlashSale, Product, ProductImage, Review, WishlistItem
 
 class StoreTests(TestCase):
     def setUp(self):
@@ -159,7 +159,7 @@ class StoreTests(TestCase):
 
     def test_dark_mode_redefines_design_tokens(self):
         response = self.client.get(reverse("store:product_list"))
-        self.assertContains(response, "20261101.2")
+        self.assertContains(response, "20261101.3")
         with open("static/css/sticker.css", encoding="utf-8") as stylesheet:
             css = stylesheet.read()
         dark_block = css.split('html[data-theme="dark"] {', 1)[1].split("}", 1)[0]
@@ -170,10 +170,10 @@ class StoreTests(TestCase):
         response = self.client.get(reverse("store:home"))
         self.assertContains(response, "data-install-app")
         self.assertContains(response, 'id="installHelpModal"')
-        self.assertContains(response, "20261101.2")
+        self.assertContains(response, "20261101.3")
         worker = self.client.get(reverse("service_worker"))
         self.assertEqual(worker.status_code, 200)
-        self.assertContains(worker, "swiftcart-phase2-v27")
+        self.assertContains(worker, "swiftcart-phase2-v28")
         self.assertContains(worker, "networkFirst")
 
 
@@ -300,3 +300,28 @@ class SeedBrandTests(TestCase):
         nike = self.client.get(reverse("store:product_list_by_brand", args=["nike"]))
         categories = {product.category.slug for product in nike.context["products"]}
         self.assertEqual(categories, {"fashion", "footwear"})
+
+
+class ProductGalleryTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name="Audio", slug="audio")
+        self.product = Product.objects.create(category=category, name="Headphones", slug="headphones",
+                                              price=Decimal("999.00"), stock=3, image_url="https://example.com/main.jpg")
+
+    def test_single_photo_shows_no_gallery_controls(self):
+        response = self.client.get(self.product.get_absolute_url())
+        self.assertContains(response, 'src="https://example.com/main.jpg"')
+        self.assertNotContains(response, "data-gallery-thumb")
+        self.assertNotContains(response, "Next photo")
+
+    def test_gallery_lists_main_photo_first_then_extras_in_order(self):
+        ProductImage.objects.create(product=self.product, image_url="https://example.com/b.jpg", position=2)
+        ProductImage.objects.create(product=self.product, image_url="https://example.com/a.jpg", position=1)
+        ProductImage.objects.create(product=self.product, image_url="https://example.com/main.jpg", position=3)
+        self.assertEqual(self.product.gallery, [
+            "https://example.com/main.jpg", "https://example.com/a.jpg", "https://example.com/b.jpg",
+        ])
+        response = self.client.get(self.product.get_absolute_url())
+        self.assertContains(response, "data-gallery-thumb", count=3)
+        self.assertContains(response, "Headphones, photo 1 of 3")
+        self.assertContains(response, "Next photo")

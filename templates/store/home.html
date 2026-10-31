@@ -79,7 +79,7 @@
                 </div>
                 {% endif %}
                 {% if deal_product %}
-                <form method="post" action="{% url 'cart:cart_add' deal_product.id %}">
+                <form method="post" action="{% url 'cart:cart_add' deal_product.id %}" class="js-cart-form">
                     {% csrf_token %}<input type="hidden" name="quantity" value="1"><input type="hidden" name="override" value="">
                     <button class="sk-btn sk-btn--ink sk-btn--lg sk-btn--block" type="submit"><i class="bi bi-bag-plus"></i> Add to cart</button>
                 </form>

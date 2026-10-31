@@ -96,6 +96,25 @@ class Product(models.Model):
     def in_stock(self):
         return self.available and self.stock > 0
 
+    @property
+    def gallery(self):
+        """Main photo first, then the extra gallery photos."""
+        urls = [self.image_url] if self.image_url else []
+        urls += [image.image_url for image in self.images.all() if image.image_url not in urls]
+        return urls
+
+
+class ProductImage(models.Model):
+    product = models.ForeignKey(Product, related_name="images", on_delete=models.CASCADE)
+    image_url = models.URLField()
+    position = models.PositiveSmallIntegerField(default=0, help_text="Lower numbers show first.")
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return f"{self.product} photo {self.position}"
+
 
 class Review(models.Model):
     product = models.ForeignKey(Product, related_name="reviews", on_delete=models.CASCADE)

@@ -106,3 +106,41 @@ class CartBugfixTests(TestCase):
         cart.add(self.product, quantity=1)
         self.assertEqual(str(cart.get_discount()), "689.70")
         self.assertEqual(str(cart.get_total_price()), "6207.30")
+
+
+class AjaxCartAddTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name="Audio", slug="audio")
+        self.product = Product.objects.create(category=category, name="Speaker", slug="speaker",
+                                              price=Decimal("999.00"), stock=3)
+        self.url = reverse("cart:cart_add", args=[self.product.id])
+
+    def ajax_add(self, quantity):
+        return self.client.post(self.url, {"quantity": quantity, "override": ""},
+                                HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+
+    def test_background_add_returns_new_count_without_redirect(self):
+        response = self.ajax_add(2)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"added": True, "message": "Speaker added to cart.", "count": 2})
+        self.assertEqual(self.ajax_add(1).json()["count"], 3)
+
+    def test_background_add_over_stock_is_refused(self):
+        self.ajax_add(2)
+        response = self.ajax_add(2)
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()["added"])
+        self.assertEqual(response.json()["message"], "Only 3 units are available.")
+        self.assertEqual(response.json()["count"], 2)
+
+    def test_normal_form_post_still_redirects_to_cart(self):
+        response = self.client.post(self.url, {"quantity": 1, "override": ""})
+        self.assertRedirects(response, reverse("cart:cart_detail"))
+
+    def test_pages_render_cart_forms_and_header_badge(self):
+        page = self.client.get(self.product.get_absolute_url())
+        self.assertContains(page, "js-cart-form")
+        self.assertContains(page, "data-cart-count hidden")
+        self.ajax_add(1)
+        page = self.client.get(reverse("store:product_list"))
+        self.assertContains(page, '<b class="sk-count" data-cart-count >1</b>', html=False)

@@ -45,6 +45,42 @@
         row.scrollLeft = active.offsetLeft - row.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
     }
 
+    // Product page gallery: thumbnails, arrow buttons, keyboard arrows and swipe.
+    function setupGallery() {
+        const gallery = document.querySelector("[data-gallery]");
+        const main = gallery?.querySelector("[data-gallery-main]");
+        const thumbs = gallery ? [...gallery.querySelectorAll("[data-gallery-thumb]")] : [];
+        if (!main || thumbs.length < 2) return;
+        const name = main.alt.split(", photo")[0];
+        let current = 0;
+        const show = (index) => {
+            current = (index + thumbs.length) % thumbs.length;
+            main.src = thumbs[current].dataset.galleryThumb;
+            main.alt = `${name}, photo ${current + 1} of ${thumbs.length}`;
+            thumbs.forEach((thumb, i) => {
+                thumb.classList.toggle("active", i === current);
+                thumb.setAttribute("aria-pressed", String(i === current));
+            });
+            thumbs[current].scrollIntoView({ block: "nearest", inline: "nearest" });
+        };
+        thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => show(i)));
+        gallery.querySelectorAll("[data-gallery-step]").forEach((button) => {
+            button.addEventListener("click", () => show(current + Number(button.dataset.galleryStep)));
+        });
+        gallery.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowLeft") show(current - 1);
+            if (event.key === "ArrowRight") show(current + 1);
+        });
+        let startX = null;
+        main.parentElement.addEventListener("touchstart", (event) => { startX = event.touches[0].clientX; }, { passive: true });
+        main.parentElement.addEventListener("touchend", (event) => {
+            if (startX === null) return;
+            const dx = event.changedTouches[0].clientX - startX;
+            if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1));
+            startX = null;
+        });
+    }
+
     function setupTheme() {
         const button = document.getElementById("themeToggle");
         if (!button) return;
@@ -179,6 +215,47 @@
                 });
             });
         window.setInterval(() => load(false), 15000);
+    }
+
+    // "Add to cart" buttons on cards and the product page add in the background:
+    // the header count updates and a toast confirms, without leaving the page.
+    function setupCartForms() {
+        document.addEventListener("submit", async (event) => {
+            const form = event.target.closest(".js-cart-form");
+            if (!form || !window.fetch) return;
+            event.preventDefault();
+            const button = form.querySelector('button[type="submit"]');
+            const original = button?.innerHTML;
+            if (button) button.disabled = true;
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: new FormData(form),
+                    headers: { "X-CSRFToken": csrfToken(), "X-Requested-With": "XMLHttpRequest" },
+                });
+                const data = await response.json();
+                showToast(data.message);
+                if (!data.added) return;
+                document.querySelectorAll("[data-cart-count]").forEach((badge) => {
+                    badge.textContent = data.count;
+                    badge.hidden = data.count === 0;
+                    badge.classList.remove("sk-count-pop");
+                    void badge.offsetWidth; // restart the pop animation
+                    badge.classList.add("sk-count-pop");
+                });
+                document.querySelectorAll("[data-cart-link]").forEach((link) => {
+                    link.setAttribute("aria-label", `Cart, ${data.count} item${data.count === 1 ? "" : "s"}`);
+                });
+                if (button) {
+                    button.innerHTML = '<i class="bi bi-check2"></i> Added';
+                    window.setTimeout(() => { button.innerHTML = original; }, 1600);
+                }
+            } catch (error) {
+                form.submit(); // fall back to the normal page flow
+            } finally {
+                if (button) button.disabled = false;
+            }
+        });
     }
 
     function setupWishlist() {
@@ -514,6 +591,8 @@
         setupCountdown();
         setupNotifications();
         setupWishlist();
+        setupCartForms();
+        setupGallery();
         setupChat();
         setupPayment();
         setupAddressPicker();

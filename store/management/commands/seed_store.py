@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from cart.models import Coupon
-from store.models import Brand, Category, FlashSale, Product
+from store.models import Brand, Category, FlashSale, Product, ProductImage
 
 class Command(BaseCommand):
     help = "Create premium demo categories, products and coupon"
@@ -1093,6 +1093,39 @@ class Command(BaseCommand):
                 slug=slug,
                 defaults={"category": category, "brand": brand, **item, "available": True},
             )
+
+        # Extra gallery photos (free-licence Pexels), shown after each product's main image.
+        gallery = {
+            "jbl-tune-wireless-headphones": [18254091, 10506575],
+            "sony-wh-1000xm5-headphones": [12877816, 5382359],
+            "apple-iphone-15-128gb": [3945679, 11374459],
+            "apple-macbook-air-m3-13": [4070215, 6592698],
+            "samsung-galaxy-s24-5g": [30466736, 30466740],
+            "jbl-flip-portable-speaker": [374110, 880874],
+            "boat-wave-smartwatch": [5083218, 31406903],
+            "nike-air-running-sneakers": [9250037, 13236693],
+            "adidas-superstar-sneakers": [18368102, 33629791],
+            "crocs-baya-clog": [18188538, 18255351],
+            "bata-leather-oxford-formal-shoes": [31844640, 37465528],
+            "levis-trucker-denim-jacket": [6770027, 5524406],
+            "zara-oversized-tailored-blazer": [3609704, 9836454],
+            "louis-vuitton-double-face-wool-coat": [21835288, 19099692],
+            "nike-club-fleece-joggers": [9499128, 14609477],
+            "fossil-grant-chronograph-watch": [6166174, 1697570],
+            "ray-ban-classic-square-sunglasses": [27353347, 34467082],
+            "lakme-9to5-matte-lipstick": [7810567, 34321278],
+            "philips-digital-air-fryer": [32928224, 5237903],
+        }
+        for slug, photo_ids in gallery.items():
+            product = Product.objects.filter(slug=slug).first()
+            if product is None:
+                continue
+            for position, photo_id in enumerate(photo_ids, start=1):
+                ProductImage.objects.update_or_create(
+                    product=product,
+                    image_url=f"https://images.pexels.com/photos/{photo_id}/pexels-photo-{photo_id}.jpeg?auto=compress&cs=tinysrgb&w=900",
+                    defaults={"position": position},
+                )
 
         now = timezone.now()
         Coupon.objects.update_or_create(

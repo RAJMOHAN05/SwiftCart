@@ -201,7 +201,7 @@ def product_list(request, category_slug=None, brand_slug=None):
 def product_detail(request, id, slug):
     # Keep purchased products reachable after stock reaches zero so a delivered
     # customer can still open the product page and submit their review.
-    product = get_object_or_404(_catalogue(available_only=False), id=id, slug=slug)
+    product = get_object_or_404(_catalogue(available_only=False).prefetch_related("images"), id=id, slug=slug)
     _remember_product(request, product)
 
     related_products = (
