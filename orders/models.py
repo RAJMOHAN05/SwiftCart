@@ -3,6 +3,7 @@ from django.db import models
 from django.utils import timezone
 from datetime import timedelta
 import uuid
+from accounts.validators import gmail_validator, name_validator, phone_validator, pin_validator
 from store.models import Product
 
 class Order(models.Model):
@@ -24,12 +25,12 @@ class Order(models.Model):
         related_name="orders",
         on_delete=models.CASCADE,
     )
-    full_name = models.CharField(max_length=150)
-    email = models.EmailField()
-    phone = models.CharField(max_length=15)
+    full_name = models.CharField(max_length=150, validators=[name_validator])
+    email = models.EmailField(validators=[gmail_validator])
+    phone = models.CharField(max_length=15, validators=[phone_validator])
     address = models.CharField(max_length=250)
-    city = models.CharField(max_length=100)
-    postal_code = models.CharField(max_length=20)
+    city = models.CharField(max_length=100, validators=[name_validator])
+    postal_code = models.CharField("PIN code", max_length=20, validators=[pin_validator])
     payment_method = models.CharField(max_length=10, choices=PAYMENT_CHOICES, default="cod")
     transaction_reference = models.CharField(max_length=80, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="placed")

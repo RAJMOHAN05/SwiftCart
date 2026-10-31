@@ -26,6 +26,17 @@
         showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2800);
     }
 
+    // Phone and PIN fields: drop anything that is not a digit as the user types or pastes.
+    function setupDigitFields() {
+        document.querySelectorAll("input[data-digits]").forEach((input) => {
+            input.addEventListener("input", () => {
+                const limit = Number(input.dataset.digits) || undefined;
+                const digits = input.value.replace(/\D/g, "").slice(0, limit);
+                if (digits !== input.value) input.value = digits;
+            });
+        });
+    }
+
     function setupTheme() {
         const button = document.getElementById("themeToggle");
         if (!button) return;
@@ -498,6 +509,7 @@
         setupChat();
         setupPayment();
         setupAddressPicker();
+        setupDigitFields();
         setupReveal();
         setupCatalogueFilters();
         setupPwa();

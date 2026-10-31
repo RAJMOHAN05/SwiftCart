@@ -1,9 +1,7 @@
 from django.conf import settings
-from django.core.validators import RegexValidator
 from django.db import models
 
-phone_validator = RegexValidator(r"^\+?[0-9 ]{10,15}$", "Enter a valid phone number, e.g. 98765 43210.")
-pin_validator = RegexValidator(r"^[1-9][0-9]{5}$", "Enter a 6-digit PIN code.")
+from .validators import name_validator, phone_validator, pin_validator
 
 
 class Address(models.Model):
@@ -11,10 +9,10 @@ class Address(models.Model):
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="addresses", on_delete=models.CASCADE)
     label = models.CharField(max_length=10, choices=LABEL_CHOICES, default="home")
-    full_name = models.CharField(max_length=150)
+    full_name = models.CharField(max_length=150, validators=[name_validator])
     phone = models.CharField(max_length=15, validators=[phone_validator])
     address = models.CharField(max_length=250)
-    city = models.CharField(max_length=100)
+    city = models.CharField(max_length=100, validators=[name_validator])
     postal_code = models.CharField("PIN code", max_length=20, validators=[pin_validator])
     is_default = models.BooleanField("Use as my default address", default=False)
     created_at = models.DateTimeField(auto_now_add=True)

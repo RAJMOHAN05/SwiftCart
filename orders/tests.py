@@ -16,7 +16,7 @@ class OrderFeatureTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
             username="buyer",
-            email="buyer@example.com",
+            email="buyer@gmail.com",
             password="StrongPass123",
         )
         category = Category.objects.create(name="Audio", slug="audio")
@@ -34,7 +34,7 @@ class OrderFeatureTests(TestCase):
         order = Order.objects.create(
             user=self.user,
             full_name="Buyer One",
-            email="buyer@example.com",
+            email="buyer@gmail.com",
             phone="9999999999",
             address="1 Test Street",
             city="Kolkata",
@@ -56,7 +56,7 @@ class OrderFeatureTests(TestCase):
                 reverse("orders:order_create"),
                 {
                     "full_name": "Buyer One",
-                    "email": "buyer@example.com",
+                    "email": "buyer@gmail.com",
                     "phone": "9999999999",
                     "address": "1 Test Street",
                     "city": "Kolkata",
@@ -84,7 +84,7 @@ class OrderFeatureTests(TestCase):
                 reverse("orders:order_create"),
                 {
                     "full_name": "Buyer One",
-                    "email": "buyer@example.com",
+                    "email": "buyer@gmail.com",
                     "phone": "9999999999",
                     "address": "1 Test Street",
                     "city": "Kolkata",
@@ -113,7 +113,7 @@ class OrderFeatureTests(TestCase):
         order = Order.objects.create(
             user=self.user,
             full_name="Buyer One",
-            email="buyer@example.com",
+            email="buyer@gmail.com",
             phone="9999999999",
             address="1 Test Street",
             city="Kolkata",
@@ -141,7 +141,7 @@ class OrderFeatureTests(TestCase):
         order = Order.objects.create(
             user=self.user,
             full_name="Buyer One",
-            email="buyer@example.com",
+            email="buyer@gmail.com",
             phone="9999999999",
             address="1 Test Street",
             city="Kolkata",
@@ -181,7 +181,7 @@ class CheckoutStockTests(TestCase):
             reverse("orders:order_create"),
             {
                 "full_name": "Racer",
-                "email": "racer@example.com",
+                "email": "racer@gmail.com",
                 "phone": "9999999999",
                 "address": "1 Test Street",
                 "city": "Kolkata",
@@ -204,7 +204,7 @@ class OrderConfirmedAccessTests(TestCase):
         owner = User.objects.create_user("owner", password="StrongPass123")
         other = User.objects.create_user("other", password="StrongPass123")
         order = Order.objects.create(
-            user=owner, full_name="Owner", email="o@example.com", phone="9000000000",
+            user=owner, full_name="Owner", email="o@gmail.com", phone="9000000000",
             address="1 Street", city="Kolkata", postal_code="700001",
         )
         self.client.force_login(other)
@@ -233,7 +233,7 @@ class FirstOrderCouponTests(TestCase):
 
     def _place_previous_order(self):
         Order.objects.create(
-            user=self.user, full_name="Shopper", email="s@example.com", phone="9000000000",
+            user=self.user, full_name="Shopper", email="s@gmail.com", phone="9000000000",
             address="1 Street", city="Kolkata", postal_code="700001",
         )
 
@@ -260,7 +260,7 @@ class OrderStatusWordingTests(TestCase):
     def test_status_email_and_chat_use_natural_wording(self):
         user = User.objects.create_user("reader", password="StrongPass123")
         order = Order.objects.create(
-            user=user, full_name="Reader", email="r@example.com", phone="9000000000",
+            user=user, full_name="Reader", email="r@gmail.com", phone="9000000000",
             address="1 Street", city="Kolkata", postal_code="700001",
         )
         with self.captureOnCommitCallbacks(execute=True):
@@ -284,7 +284,7 @@ class OrderCancelTests(TestCase):
         )
         self.user = User.objects.create_user("canceller", password="StrongPass123")
         self.order = Order.objects.create(
-            user=self.user, full_name="C", email="c@example.com", phone="9000000000",
+            user=self.user, full_name="C", email="c@gmail.com", phone="9000000000",
             address="1 Street", city="Kolkata", postal_code="700001", total=Decimal("1000.00"),
         )
         OrderItem.objects.create(order=self.order, product=self.product, price=Decimal("500.00"), quantity=2)
@@ -327,7 +327,7 @@ class OrderCancelTests(TestCase):
 
 class CheckoutAddressTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username="shopper", password="StrongPass123", email="s@example.com")
+        self.user = User.objects.create_user(username="shopper", password="StrongPass123", email="s@gmail.com")
         category = Category.objects.create(name="Audio", slug="audio")
         self.product = Product.objects.create(category=category, name="Speaker", slug="speaker",
                                               price=Decimal("100.00"), stock=5)
@@ -335,7 +335,7 @@ class CheckoutAddressTests(TestCase):
         self.client.post(reverse("cart:cart_add", args=[self.product.id]), {"quantity": 1, "override": False})
 
     def checkout(self, **extra):
-        data = {"full_name": "Shopper", "email": "s@example.com", "phone": "9876543210",
+        data = {"full_name": "Shopper", "email": "s@gmail.com", "phone": "9876543210",
                 "address": "5 Lake Road", "city": "Kolkata", "postal_code": "700029",
                 "payment_method": "cod", "transaction_reference": ""}
         data.update(extra)

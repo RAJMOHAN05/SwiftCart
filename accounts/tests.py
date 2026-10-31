@@ -6,6 +6,8 @@ from django.urls import reverse
 
 from orders.models import Order
 
+from orders.forms import OrderCreateForm
+from .forms import AddressForm, RegisterForm
 from .models import Address
 
 
@@ -23,7 +25,7 @@ class AdminReportingTests(TestCase):
         Order.objects.create(
             user=self.buyer,
             full_name="Buyer",
-            email="buyer@example.com",
+            email="buyer@gmail.com",
             phone="9999999999",
             address="Test Street",
             city="Delhi",
@@ -68,11 +70,11 @@ class PasswordResetTests(TestCase):
         import re
         from django.core import mail
 
-        User.objects.create_user("forgetful", email="forgetful@example.com", password="OldPass-123x")
+        User.objects.create_user("forgetful", email="forgetful@gmail.com", password="OldPass-123x")
         login_page = self.client.get(reverse("login"))
         self.assertContains(login_page, reverse("password_reset"))
 
-        response = self.client.post(reverse("password_reset"), {"email": "forgetful@example.com"})
+        response = self.client.post(reverse("password_reset"), {"email": "forgetful@gmail.com"})
         self.assertRedirects(response, reverse("password_reset_done"))
         self.assertEqual(mail.outbox[0].subject, "Reset your SwiftCart password")
 
@@ -84,7 +86,7 @@ class PasswordResetTests(TestCase):
     def test_unknown_email_does_not_reveal_anything(self):
         from django.core import mail
 
-        response = self.client.post(reverse("password_reset"), {"email": "nobody@example.com"})
+        response = self.client.post(reverse("password_reset"), {"email": "nobody@gmail.com"})
         self.assertRedirects(response, reverse("password_reset_done"))
         self.assertEqual(len(mail.outbox), 0)
 
@@ -133,3 +135,53 @@ class AddressBookTests(TestCase):
     def test_delete_requires_post(self):
         address = self.make()
         self.assertEqual(self.client.get(reverse("accounts:address_delete", args=[address.id])).status_code, 405)
+
+
+class InputRuleTests(TestCase):
+    """Phone, PIN code and email rules shared by sign-up, address book and checkout."""
+
+    def address_errors(self, **overrides):
+        data = {"label": "home", "full_name": "Raj Mohan", "phone": "9876543210",
+                "address": "1 Test Street", "city": "Kolkata", "postal_code": "700001"}
+        data.update(overrides)
+        return AddressForm(data).errors
+
+    def test_valid_address_passes(self):
+        self.assertEqual(self.address_errors(), {})
+
+    def test_phone_must_be_ten_digits_only(self):
+        for phone in ["98765abcde", "98765 43210", "+919876543210", "987654321", "12345678901", "1234567890"]:
+            with self.subTest(phone=phone):
+                self.assertIn("phone", self.address_errors(phone=phone))
+
+    def test_pin_must_be_six_digits_only(self):
+        for pin in ["70000", "7000011", "70O001", "000001", "700 01"]:
+            with self.subTest(pin=pin):
+                self.assertIn("postal_code", self.address_errors(postal_code=pin))
+
+    def test_name_and_city_reject_digits(self):
+        errors = self.address_errors(full_name="Raj123", city="K0lkata")
+        self.assertIn("full_name", errors)
+        self.assertIn("city", errors)
+
+    def test_checkout_requires_gmail_and_lowercases_it(self):
+        data = {"full_name": "Raj Mohan", "phone": "9876543210", "address": "1 Test Street",
+                "city": "Kolkata", "postal_code": "700001", "payment_method": "cod"}
+        self.assertIn("email", OrderCreateForm({**data, "email": "raj@yahoo.com"}).errors)
+        form = OrderCreateForm({**data, "email": "Raj@Gmail.com"})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["email"], "raj@gmail.com")
+
+    def test_register_requires_unique_gmail(self):
+        data = {"username": "newbie", "password1": "Strong-Pass-123", "password2": "Strong-Pass-123"}
+        self.assertIn("email", RegisterForm({**data, "email": ""}).errors)
+        self.assertIn("email", RegisterForm({**data, "email": "newbie@outlook.com"}).errors)
+        User.objects.create_user("taken", email="taken@gmail.com", password="x")
+        self.assertIn("email", RegisterForm({**data, "email": "Taken@gmail.com"}).errors)
+        self.assertTrue(RegisterForm({**data, "email": "newbie@gmail.com"}).is_valid())
+
+    def test_fields_carry_browser_hints(self):
+        html = str(AddressForm()["phone"]) + str(AddressForm()["postal_code"])
+        self.assertIn('data-digits="10"', html)
+        self.assertIn('data-digits="6"', html)
+        self.assertIn('inputmode="numeric"', html)
