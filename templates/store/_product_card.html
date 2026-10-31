@@ -13,7 +13,7 @@
   {% endif %}
  </div>
  <div class="sk-product-body">
-  <div class="sk-product-meta"><span>{{ product.category.name }}</span><span class="sk-stock {% if not product.in_stock %}out{% endif %}">{% if product.in_stock %}In stock{% else %}Sold out{% endif %}</span></div>
+  <div class="sk-product-meta"><span>{% if product.brand %}{{ product.brand.name }}{% else %}{{ product.category.name }}{% endif %}</span><span class="sk-stock {% if not product.in_stock %}out{% endif %}">{% if product.in_stock %}In stock{% else %}Sold out{% endif %}</span></div>
   <h3 class="sk-product-name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
   {% if product.review_count %}<div class="sk-product-rating"><span aria-hidden="true">★</span> {{ product.average_rating }} <span class="sk-muted">({{ product.review_count }} review{{ product.review_count|pluralize }})</span></div>{% endif %}
   {% if product.recommendation_reason %}<div class="sk-product-reason"><i class="bi bi-stars"></i> {{ product.recommendation_reason }}</div>{% endif %}

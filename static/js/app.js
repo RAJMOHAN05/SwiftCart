@@ -37,6 +37,14 @@
         });
     }
 
+    // Brand row scrolls sideways; keep the selected brand in view.
+    function setupBrandRow() {
+        const active = document.querySelector(".sk-brand-row [aria-current]");
+        if (!active) return;
+        const row = active.parentElement;
+        row.scrollLeft = active.offsetLeft - row.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+    }
+
     function setupTheme() {
         const button = document.getElementById("themeToggle");
         if (!button) return;
@@ -510,6 +518,7 @@
         setupPayment();
         setupAddressPicker();
         setupDigitFields();
+        setupBrandRow();
         setupReveal();
         setupCatalogueFilters();
         setupPwa();

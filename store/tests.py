@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 from orders.models import Order, OrderItem
-from .models import Category, FlashSale, Product, Review, WishlistItem
+from .models import Brand, Category, FlashSale, Product, Review, WishlistItem
 
 class StoreTests(TestCase):
     def setUp(self):
@@ -159,7 +159,7 @@ class StoreTests(TestCase):
 
     def test_dark_mode_redefines_design_tokens(self):
         response = self.client.get(reverse("store:product_list"))
-        self.assertContains(response, "20261031.8")
+        self.assertContains(response, "20261031.10")
         with open("static/css/sticker.css", encoding="utf-8") as stylesheet:
             css = stylesheet.read()
         dark_block = css.split('html[data-theme="dark"] {', 1)[1].split("}", 1)[0]
@@ -170,10 +170,10 @@ class StoreTests(TestCase):
         response = self.client.get(reverse("store:home"))
         self.assertContains(response, "data-install-app")
         self.assertContains(response, 'id="installHelpModal"')
-        self.assertContains(response, "20261031.8")
+        self.assertContains(response, "20261031.10")
         worker = self.client.get(reverse("service_worker"))
         self.assertEqual(worker.status_code, 200)
-        self.assertContains(worker, "swiftcart-phase2-v23")
+        self.assertContains(worker, "swiftcart-phase2-v25")
         self.assertContains(worker, "networkFirst")
 
 
@@ -239,3 +239,46 @@ class ServiceWorkerTests(TestCase):
         # Pages fall back to the offline screen but are never written to the cache.
         page_handler = worker.split("async function pageOrOffline", 1)[1].split("}\n}", 1)[0]
         self.assertNotIn("cache.put", page_handler)
+
+
+class BrandTests(TestCase):
+    def setUp(self):
+        self.fashion = Category.objects.create(name="Fashion", slug="fashion")
+        self.home = Category.objects.create(name="Home", slug="home")
+        self.zara = Brand.objects.create(name="Zara", slug="zara", tagline="Runway-inspired everyday fashion.")
+        self.nike = Brand.objects.create(name="Nike", slug="nike", tile_color="lime")
+        self.unused = Brand.objects.create(name="Gucci", slug="gucci")
+        self.zara_shirt = Product.objects.create(category=self.fashion, brand=self.zara, name="Linen Shirt", slug="linen-shirt", price=Decimal("2290"), stock=5)
+        self.nike_tee = Product.objects.create(category=self.fashion, brand=self.nike, name="Training Tee", slug="training-tee", price=Decimal("1695"), stock=5)
+        Product.objects.create(category=self.home, brand=self.zara, name="Zara Home Vase", slug="zara-home-vase", price=Decimal("999"), stock=5)
+
+    def test_category_page_lists_only_brands_with_products_there(self):
+        response = self.client.get(self.fashion.get_absolute_url())
+        self.assertContains(response, "Shop Fashion by brand")
+        names = [brand.name for brand in response.context["brands"]]
+        self.assertEqual(names, ["Nike", "Zara"])
+        self.assertContains(response, f'href="{self.fashion.get_absolute_url()}?brand=zara"')
+
+    def test_brand_filter_inside_category(self):
+        response = self.client.get(self.fashion.get_absolute_url(), {"brand": "zara"})
+        products = list(response.context["products"])
+        self.assertEqual(products, [self.zara_shirt])
+        self.assertContains(response, "Runway-inspired everyday fashion.")
+        self.assertContains(response, 'aria-current="true"')
+
+    def test_brand_page_shows_all_its_products(self):
+        response = self.client.get(reverse("store:product_list_by_brand", args=["zara"]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["products"]), 2)
+        self.assertNotContains(response, "Training Tee")
+        self.assertEqual(self.client.get(reverse("store:product_list_by_brand", args=["nope"])).status_code, 404)
+
+    def test_search_matches_brand_name(self):
+        response = self.client.get(reverse("store:product_list"), {"q": "nike"})
+        self.assertEqual(list(response.context["products"]), [self.nike_tee])
+
+    def test_product_card_and_detail_show_brand(self):
+        detail = self.client.get(self.zara_shirt.get_absolute_url())
+        self.assertContains(detail, f'href="{self.zara.get_absolute_url()}"')
+        listing = self.client.get(self.fashion.get_absolute_url())
+        self.assertContains(listing, '<div class="sk-product-meta"><span>Zara</span>', html=False)

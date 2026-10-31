@@ -22,8 +22,27 @@ class Category(models.Model):
         return reverse("store:product_list_by_category", args=[self.slug])
 
 
+class Brand(models.Model):
+    TILE_COLORS = [("lime", "Lime"), ("pink", "Pink"), ("sky", "Sky"), ("peach", "Peach")]
+
+    name = models.CharField(max_length=80, unique=True)
+    slug = models.SlugField(max_length=100, unique=True)
+    tagline = models.CharField(max_length=160, blank=True)
+    tile_color = models.CharField(max_length=10, choices=TILE_COLORS, default="peach")
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse("store:product_list_by_brand", args=[self.slug])
+
+
 class Product(models.Model):
     category = models.ForeignKey(Category, related_name="products", on_delete=models.CASCADE)
+    brand = models.ForeignKey(Brand, related_name="products", on_delete=models.SET_NULL, null=True, blank=True)
     name = models.CharField(max_length=180)
     slug = models.SlugField(max_length=200, unique=True)
     short_description = models.CharField(max_length=220, blank=True)

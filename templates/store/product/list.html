@@ -1,22 +1,43 @@
 {% extends "base.html" %}
-{% block title %}{% if category %}{{ category.name }}{% elif query %}Search{% else %}Shop{% endif %} | SwiftCart{% endblock %}
+{% block title %}{% if brand %}{{ brand.name }}{% if category %} {{ category.name }}{% endif %}{% elif category %}{{ category.name }}{% elif query %}Search{% else %}Shop{% endif %} | SwiftCart{% endblock %}
 {% block content %}
 <section class="sk-page-head">
     <div class="sk-container">
         <nav class="sk-crumbs" aria-label="Breadcrumb">
             <a href="{% url 'store:home' %}">Home</a><i class="bi bi-chevron-right"></i>
-            {% if category or query %}<a href="{% url 'store:product_list' %}">Shop</a><i class="bi bi-chevron-right"></i><span>{% if category %}{{ category.name }}{% else %}Search{% endif %}</span>{% else %}<span>Shop</span>{% endif %}
+            {% if brand %}<a href="{% url 'store:product_list' %}">Shop</a><i class="bi bi-chevron-right"></i>{% if category %}<a href="{{ category.get_absolute_url }}">{{ category.name }}</a><i class="bi bi-chevron-right"></i>{% endif %}<span>{{ brand.name }}</span>
+            {% elif category or query %}<a href="{% url 'store:product_list' %}">Shop</a><i class="bi bi-chevron-right"></i><span>{% if category %}{{ category.name }}{% else %}Search{% endif %}</span>{% else %}<span>Shop</span>{% endif %}
         </nav>
         <div class="sk-title-row">
-            <h1 class="sk-h2">{% if category %}{{ category.name }}{% elif query %}Results for “{{ query }}”{% else %}All products{% endif %}</h1>
+            <h1 class="sk-h2">{% if brand %}{{ brand.name }}{% if category %} <span class="sk-muted">· {{ category.name }}</span>{% endif %}{% elif category %}{{ category.name }}{% elif query %}Results for “{{ query }}”{% else %}All products{% endif %}</h1>
             <span class="sk-count-label">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</span>
         </div>
+        {% if brand.tagline %}<p class="sk-muted" style="margin: 6px 0 0">{{ brand.tagline }}</p>{% endif %}
         <nav class="sk-chips shop-cats" aria-label="Categories">
             <a class="sk-chip {% if not category %}active{% endif %}" href="{% url 'store:product_list' %}">All</a>
             {% for item in categories %}<a class="sk-chip {% if category.id == item.id %}active{% endif %}" href="{{ item.get_absolute_url }}">{{ item.name }}</a>{% endfor %}
         </nav>
     </div>
 </section>
+
+{% if category and brands %}
+<section class="sk-brands" aria-labelledby="brandsTitle">
+    <div class="sk-container">
+        <div class="sk-brands-head">
+            <h2 class="sk-h3" id="brandsTitle">Shop {{ category.name }} by brand</h2>
+            {% if brand %}<a class="sk-link" href="{{ category.get_absolute_url }}">All brands</a>{% endif %}
+        </div>
+        <div class="sk-brand-row">
+            {% for item in brands %}
+            <a class="sk-brand-tile sk-brand-tile--{{ item.tile_color }} {% if brand.id == item.id %}active{% endif %}" href="{{ category.get_absolute_url }}?brand={{ item.slug }}" {% if brand.id == item.id %}aria-current="true"{% endif %}>
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.product_count }} product{{ item.product_count|pluralize }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
 
 <section class="sk-shop">
 <div class="sk-container">
@@ -29,7 +50,7 @@
             </div>
             <form method="get">
                 <label class="sk-field">Search
-                    <input name="q" value="{{ query }}" placeholder="Product or category">
+                    <input name="q" value="{{ query }}" placeholder="Product, brand or category">
                 </label>
                 <label class="sk-field">Category
                     <select name="category">
@@ -39,6 +60,16 @@
                         {% endfor %}
                     </select>
                 </label>
+                {% if brands %}
+                <label class="sk-field">Brand
+                    <select name="brand">
+                        <option value="">All brands</option>
+                        {% for item in brands %}
+                        <option value="{{ item.slug }}" {% if brand.id == item.id %}selected{% endif %}>{{ item.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                {% endif %}
                 <div class="sk-two">
                     <label class="sk-field">Min ₹<input type="number" name="min_price" value="{{ min_price }}" min="0" step="1" placeholder="0"></label>
                     <label class="sk-field">Max ₹<input type="number" name="max_price" value="{{ max_price }}" min="0" step="1" placeholder="5000"></label>

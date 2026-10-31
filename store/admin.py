@@ -1,21 +1,27 @@
 from django.contrib import admin
-from .models import Category, FlashSale, Notification, Product, RecentlyViewed, Review, WishlistItem
+from .models import Brand, Category, FlashSale, Notification, Product, RecentlyViewed, Review, WishlistItem
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ["name", "slug", "icon"]
     prepopulated_fields = {"slug": ("name",)}
 
+@admin.register(Brand)
+class BrandAdmin(admin.ModelAdmin):
+    list_display = ["name", "slug", "tile_color"]
+    prepopulated_fields = {"slug": ("name",)}
+    search_fields = ["name"]
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = [
-        "name", "category", "price", "original_price",
+        "name", "category", "brand", "price", "original_price",
         "stock", "featured", "available",
     ]
-    list_filter = ["available", "featured", "category", "created_at"]
+    list_filter = ["available", "featured", "category", "brand", "created_at"]
     list_editable = ["price", "stock", "featured", "available"]
     prepopulated_fields = {"slug": ("name",)}
-    search_fields = ["name", "description", "category__name"]
+    search_fields = ["name", "description", "category__name", "brand__name"]
 
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):

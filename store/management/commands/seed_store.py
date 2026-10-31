@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from cart.models import Coupon
-from store.models import Category, FlashSale, Product
+from store.models import Brand, Category, FlashSale, Product
 
 class Command(BaseCommand):
     help = "Create premium demo categories, products and coupon"
@@ -26,6 +26,34 @@ class Command(BaseCommand):
                 defaults={"name": name, "icon": icon, "description": description},
             )
             category_objects[name] = category
+
+        # Fashion brands customers can browse on their own page.
+        brands = {
+            "Zara": ("zara", "Runway-inspired everyday fashion.", "peach"),
+            "H&M": ("hm", "Affordable basics and seasonal trends.", "pink"),
+            "Gucci": ("gucci", "Italian luxury, bold prints and tailoring.", "lime"),
+            "Louis Vuitton": ("louis-vuitton", "French luxury in timeless silhouettes.", "sky"),
+            "Levi's": ("levis", "The original denim, since 1873.", "peach"),
+            "Nike": ("nike", "Sportswear built to move.", "lime"),
+            "Peter England": ("peter-england", "Smart formals for work and occasions.", "sky"),
+            "Puma": ("puma", "Sport-inspired shoes and apparel.", "pink"),
+        }
+        brand_objects = {}
+        for name, (slug, tagline, tile_color) in brands.items():
+            brand, _ = Brand.objects.update_or_create(
+                slug=slug,
+                defaults={"name": name, "tagline": tagline, "tile_color": tile_color},
+            )
+            brand_objects[name] = brand
+        # Brands of the original demo products, matched by slug.
+        brand_by_slug = {
+            "puma-everyday-running-shoes": "Puma",
+            "hm-relaxed-fit-t-shirt": "H&M",
+            "peter-england-formal-shirt": "Peter England",
+            "peter-england-formal-trousers": "Peter England",
+            "levis-511-slim-fit-jeans": "Levi's",
+            "nike-sportswear-hoodie": "Nike",
+        }
 
         products = [
             {
@@ -328,12 +356,223 @@ class Command(BaseCommand):
                 "badge": "College Pick",
                 "image_url": "https://images.pexels.com/photos/3731256/pexels-photo-3731256.jpeg?auto=compress&cs=tinysrgb&w=900",
             },
+            {
+                "category": "Fashion",
+                "brand": "Zara",
+                "name": "Zara Linen Blend Shirt",
+                "slug": "zara-linen-blend-shirt",
+                "short_description": "Breathable linen-blend shirt with a relaxed fit.",
+                "description": "A light, airy shirt in a linen-cotton blend with a soft collar and a relaxed cut for warm days.",
+                "price": "2290.00",
+                "original_price": "2990.00",
+                "stock": 18,
+                "badge": "New",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/22441297/pexels-photo-22441297.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Zara",
+                "name": "Zara Pleated Midi Skirt",
+                "slug": "zara-pleated-midi-skirt",
+                "short_description": "Flowing pleated midi skirt with an elastic waist.",
+                "description": "Fine knife pleats and a comfortable elastic waistband make this midi skirt easy to dress up or down.",
+                "price": "2590.00",
+                "original_price": "3290.00",
+                "stock": 14,
+                "badge": "",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/15206532/pexels-photo-15206532.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Zara",
+                "name": "Zara Oversized Tailored Blazer",
+                "slug": "zara-oversized-tailored-blazer",
+                "short_description": "Structured oversized blazer in a warm tan shade.",
+                "description": "Padded shoulders, a single-button front and flap pockets give this oversized blazer a sharp, modern shape.",
+                "price": "4990.00",
+                "original_price": "6490.00",
+                "stock": 10,
+                "badge": "Trending",
+                "featured": True,
+                "image_url": "https://images.pexels.com/photos/4816596/pexels-photo-4816596.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "H&M",
+                "name": "H&M Ribbed Knit Sweater",
+                "slug": "hm-ribbed-knit-sweater",
+                "short_description": "Soft ribbed sweater in neutral tones.",
+                "description": "A cosy rib-knit sweater with a relaxed fit and dropped shoulders, perfect for layering.",
+                "price": "1799.00",
+                "original_price": "2299.00",
+                "stock": 25,
+                "badge": "",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/14642651/pexels-photo-14642651.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "H&M",
+                "name": "H&M Cotton Chino Shorts",
+                "slug": "hm-cotton-chino-shorts",
+                "short_description": "Everyday cotton chino shorts for summer.",
+                "description": "Mid-length chino shorts in soft cotton twill with side and back pockets.",
+                "price": "999.00",
+                "original_price": "1499.00",
+                "stock": 30,
+                "badge": "Value pick",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/30710089/pexels-photo-30710089.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Gucci",
+                "name": "Gucci Silk Printed Shirt",
+                "slug": "gucci-silk-printed-shirt",
+                "short_description": "Fluid pure-silk shirt with a refined drape.",
+                "description": "A luxurious silk shirt with a camp collar and a fluid drape that moves beautifully.",
+                "price": "68000.00",
+                "original_price": "74000.00",
+                "stock": 4,
+                "badge": "Luxury",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/36771461/pexels-photo-36771461.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Gucci",
+                "name": "Gucci Cotton Piqué Polo",
+                "slug": "gucci-cotton-pique-polo",
+                "short_description": "Classic piqué polo with a tailored fit.",
+                "description": "A timeless polo shirt in fine cotton piqué with a ribbed collar and a slim, tailored fit.",
+                "price": "42000.00",
+                "original_price": "46000.00",
+                "stock": 6,
+                "badge": "",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/17984122/pexels-photo-17984122.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Gucci",
+                "name": "Gucci Floral Jacquard Blazer",
+                "slug": "gucci-floral-jacquard-blazer",
+                "short_description": "Statement blazer in a floral jacquard.",
+                "description": "A single-breasted blazer woven in a rich floral jacquard, finished with peak lapels.",
+                "price": "185000.00",
+                "original_price": "199000.00",
+                "stock": 3,
+                "badge": "Luxury",
+                "featured": True,
+                "image_url": "https://images.pexels.com/photos/9027058/pexels-photo-9027058.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Louis Vuitton",
+                "name": "Louis Vuitton Double-Face Wool Coat",
+                "slug": "louis-vuitton-double-face-wool-coat",
+                "short_description": "Camel double-face wool coat with a clean line.",
+                "description": "An elegant long coat in double-face wool with a notch collar and hidden button front.",
+                "price": "245000.00",
+                "original_price": "260000.00",
+                "stock": 3,
+                "badge": "Luxury",
+                "featured": True,
+                "image_url": "https://images.pexels.com/photos/36180266/pexels-photo-36180266.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Louis Vuitton",
+                "name": "Louis Vuitton Cashmere Knit Sweater",
+                "slug": "louis-vuitton-cashmere-knit-sweater",
+                "short_description": "Soft cashmere sweater in a warm beige.",
+                "description": "A fine-gauge cashmere crew-neck sweater with ribbed trims for understated luxury.",
+                "price": "98000.00",
+                "original_price": "105000.00",
+                "stock": 5,
+                "badge": "",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/6630834/pexels-photo-6630834.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Louis Vuitton",
+                "name": "Louis Vuitton Silk Blouse",
+                "slug": "louis-vuitton-silk-blouse",
+                "short_description": "Navy silk blouse with a soft sheen.",
+                "description": "A polished silk blouse with a pointed collar, concealed placket and soft sheen.",
+                "price": "112000.00",
+                "original_price": "120000.00",
+                "stock": 4,
+                "badge": "",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/37593174/pexels-photo-37593174.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Levi's",
+                "name": "Levi's Trucker Denim Jacket",
+                "slug": "levis-trucker-denim-jacket",
+                "short_description": "The classic trucker jacket in dark wash denim.",
+                "description": "An iconic denim jacket with button-flap chest pockets and a fitted waist in a dark rinse.",
+                "price": "3999.00",
+                "original_price": "5299.00",
+                "stock": 16,
+                "badge": "Best Seller",
+                "featured": True,
+                "image_url": "https://images.pexels.com/photos/36607477/pexels-photo-36607477.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Levi's",
+                "name": "Levi's Housemark Crew T-Shirt",
+                "slug": "levis-housemark-crew-t-shirt",
+                "short_description": "Soft cotton crew-neck tee for everyday wear.",
+                "description": "A soft cotton jersey tee with a regular fit and a clean crew neck.",
+                "price": "1199.00",
+                "original_price": "1599.00",
+                "stock": 40,
+                "badge": "",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/4066288/pexels-photo-4066288.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Nike",
+                "name": "Nike Dri-FIT Training T-Shirt",
+                "slug": "nike-dri-fit-training-t-shirt",
+                "short_description": "Sweat-wicking training tee for workouts.",
+                "description": "Lightweight, sweat-wicking fabric keeps you dry and comfortable through every workout.",
+                "price": "1695.00",
+                "original_price": "2195.00",
+                "stock": 35,
+                "badge": "",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/806626/pexels-photo-806626.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
+            {
+                "category": "Fashion",
+                "brand": "Nike",
+                "name": "Nike Club Fleece Joggers",
+                "slug": "nike-club-fleece-joggers",
+                "short_description": "Soft fleece joggers with a tapered leg.",
+                "description": "Brushed-back fleece joggers with an elastic waist, side pockets and cuffed tapered legs.",
+                "price": "2995.00",
+                "original_price": "3695.00",
+                "stock": 22,
+                "badge": "",
+                "featured": False,
+                "image_url": "https://images.pexels.com/photos/9901666/pexels-photo-9901666.jpeg?auto=compress&cs=tinysrgb&w=900",
+            },
         ]
 
         for product_data in products:
             item = product_data.copy()
             category_name = item.pop("category")
             slug = item.pop("slug")
+            brand = brand_objects.get(item.pop("brand", None) or brand_by_slug.get(slug))
             category = category_objects.get(category_name)
             if category is None:
                 self.stderr.write(
@@ -350,7 +589,7 @@ class Command(BaseCommand):
             )
             Product.objects.update_or_create(
                 slug=slug,
-                defaults={"category": category, **item, "available": True},
+                defaults={"category": category, "brand": brand, **item, "available": True},
             )
 
         now = timezone.now()
@@ -369,4 +608,4 @@ class Command(BaseCommand):
         if not FlashSale.objects.exists():
             FlashSale.objects.create(ends_at=timezone.now() + timedelta(days=3))
 
-        self.stdout.write(self.style.SUCCESS("Premium demo store and RAJ10 coupon created."))
+        self.stdout.write(self.style.SUCCESS("Premium demo store, fashion brands and RAJ10 coupon created."))

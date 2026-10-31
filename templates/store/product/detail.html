@@ -20,7 +20,7 @@
             {% if product.discount_percentage %}<span class="sk-burst" aria-hidden="true">SAVE<br>{{ product.discount_percentage }}%</span>{% endif %}
         </div>
         <div class="sk-pdp-copy">
-            <span class="sk-kicker">{{ product.category.name }}</span>
+            <span class="sk-kicker">{{ product.category.name }}{% if product.brand %} · <a class="sk-pdp-brand" href="{{ product.brand.get_absolute_url }}">{{ product.brand.name }}</a>{% endif %}</span>
             <h1>{{ product.name }}</h1>
             <div class="sk-pdp-rating">{% if product.review_count %}<span aria-hidden="true">★</span><strong>{{ product.average_rating }}</strong><a href="#reviews">{{ product.review_count }} review{{ product.review_count|pluralize }}</a>{% else %}<a href="#reviews">No reviews yet</a>{% endif %}</div>
             {% if product.short_description %}<p class="sk-pdp-lead">{{ product.short_description }}</p>{% endif %}

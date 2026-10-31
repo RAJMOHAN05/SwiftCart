@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from cart.forms import CartAddProductForm
 
 from .forms import ReviewForm
-from .models import Category, FlashSale, Product, RecentlyViewed, Review, WishlistItem
+from .models import Brand, Category, FlashSale, Product, RecentlyViewed, Review, WishlistItem
 from .recommendations import get_recommendations
 
 
@@ -32,7 +32,7 @@ def _catalogue(available_only=True):
         products = products.filter(available=True)
     return (
         products
-        .select_related("category")
+        .select_related("category", "brand")
         .annotate(
             calculated_rating=Coalesce(
                 Avg("reviews__rating"),
@@ -115,8 +115,9 @@ def help_center(request):
     return render(request, "store/help.html", {"support_email": settings.SUPPORT_EMAIL})
 
 
-def product_list(request, category_slug=None):
+def product_list(request, category_slug=None, brand_slug=None):
     category = None
+    brand = None
     products = _catalogue()
     query = request.GET.get("q", "").strip()
     selected_category = request.GET.get("category", "").strip()
@@ -135,12 +136,22 @@ def product_list(request, category_slug=None):
         if category:
             products = products.filter(category=category)
 
+    # Brands that have products in this category (or anywhere, on the main shop page).
+    brands = Brand.objects.filter(products__in=products.values("id")).annotate(product_count=Count("products", distinct=True)).order_by("name")
+    if brand_slug:
+        brand = get_object_or_404(Brand, slug=brand_slug)
+    elif request.GET.get("brand"):
+        brand = Brand.objects.filter(slug=request.GET["brand"].strip()).first()
+    if brand:
+        products = products.filter(brand=brand)
+
     if query:
         products = products.filter(
             Q(name__icontains=query)
             | Q(short_description__icontains=query)
             | Q(description__icontains=query)
             | Q(category__name__icontains=query)
+            | Q(brand__name__icontains=query)
             | Q(badge__icontains=query)
         )
     if min_price is not None:
@@ -171,6 +182,8 @@ def product_list(request, category_slug=None):
         {
             "category": category,
             "categories": Category.objects.all(),
+            "brand": brand,
+            "brands": brands,
             "products": page_obj,
             "page_obj": page_obj,
             "query": query,
