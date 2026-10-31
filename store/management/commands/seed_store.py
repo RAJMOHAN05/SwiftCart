@@ -13,7 +13,6 @@ class Command(BaseCommand):
             "Electronics": ("electronics", "🎧", "Smart gadgets and everyday technology"),
             "Fashion": ("fashion", "👟", "Modern clothing and lifestyle essentials"),
             "Home": ("home", "🏠", "Beautiful products for your living space"),
-            "Books": ("books", "📚", "Books for learning and personal growth"),
             "Beauty": ("beauty", "💄", "Skincare, makeup and personal care essentials"),
             "Accessories": ("accessories", "⌚", "Watches, bags and everyday accessories"),
             "Footwear": ("footwear", "👞", "Shoes and footwear for every occasion"),
