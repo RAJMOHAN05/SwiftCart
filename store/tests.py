@@ -159,7 +159,7 @@ class StoreTests(TestCase):
 
     def test_dark_mode_redefines_design_tokens(self):
         response = self.client.get(reverse("store:product_list"))
-        self.assertContains(response, "20261031.10")
+        self.assertContains(response, "20261101.1")
         with open("static/css/sticker.css", encoding="utf-8") as stylesheet:
             css = stylesheet.read()
         dark_block = css.split('html[data-theme="dark"] {', 1)[1].split("}", 1)[0]
@@ -170,10 +170,10 @@ class StoreTests(TestCase):
         response = self.client.get(reverse("store:home"))
         self.assertContains(response, "data-install-app")
         self.assertContains(response, 'id="installHelpModal"')
-        self.assertContains(response, "20261031.10")
+        self.assertContains(response, "20261101.1")
         worker = self.client.get(reverse("service_worker"))
         self.assertEqual(worker.status_code, 200)
-        self.assertContains(worker, "swiftcart-phase2-v25")
+        self.assertContains(worker, "swiftcart-phase2-v26")
         self.assertContains(worker, "networkFirst")
 
 
