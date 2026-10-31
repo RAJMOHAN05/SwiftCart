@@ -282,3 +282,21 @@ class BrandTests(TestCase):
         self.assertContains(detail, f'href="{self.zara.get_absolute_url()}"')
         listing = self.client.get(self.fashion.get_absolute_url())
         self.assertContains(listing, '<div class="sk-product-meta"><span>Zara</span>', html=False)
+
+
+class SeedBrandTests(TestCase):
+    def test_seed_gives_every_product_a_brand_and_every_category_a_brand_row(self):
+        from django.core.management import call_command
+        from io import StringIO
+
+        call_command("seed_store", stdout=StringIO())
+        self.assertFalse(Product.objects.filter(brand__isnull=True).exists())
+        for slug in ["fashion", "electronics", "footwear", "beauty", "accessories", "home"]:
+            category = Category.objects.get(slug=slug)
+            response = self.client.get(category.get_absolute_url())
+            with self.subTest(category=slug):
+                self.assertContains(response, f"Shop {category.name} by brand")
+                self.assertGreaterEqual(len(response.context["brands"]), 4)
+        nike = self.client.get(reverse("store:product_list_by_brand", args=["nike"]))
+        categories = {product.category.slug for product in nike.context["products"]}
+        self.assertEqual(categories, {"fashion", "footwear"})
