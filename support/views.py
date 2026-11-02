@@ -102,11 +102,13 @@ def chat_api(request):
             user=request.user if request.user.is_authenticated else None,
             body=body,
         )
-        ChatMessage.objects.create(
-            conversation=conversation,
-            sender="assistant",
-            body=_assistant_answer(request, body),
-        )
+        # Once a human agent has joined, the assistant steps back so it doesn't talk over them.
+        if not conversation.messages.filter(sender="agent").exists():
+            ChatMessage.objects.create(
+                conversation=conversation,
+                sender="assistant",
+                body=_assistant_answer(request, body),
+            )
         conversation.save(update_fields=["updated_at"])
 
     return JsonResponse(
@@ -140,11 +142,54 @@ def support_inbox(request):
     )
 
 
+def _customer_name(conversation):
+    return conversation.user.username if conversation.user else "Guest shopper"
+
+
+def _wants_json(request):
+    return "application/json" in request.headers.get("Accept", "")
+
+
+@staff_member_required
+def inbox_api(request):
+    conversations = Conversation.objects.select_related("user").prefetch_related(
+        Prefetch("messages", queryset=ChatMessage.objects.order_by("-created_at"))
+    )
+    items = []
+    for conversation in conversations[:100]:
+        messages = list(conversation.messages.all())
+        last = messages[0] if messages else None
+        items.append(
+            {
+                "id": conversation.id,
+                "name": _customer_name(conversation),
+                "status": conversation.status,
+                "preview": last.body[:60] if last else "New conversation",
+                # A conversation needs attention when the shopper spoke last and no agent has answered yet.
+                "awaiting_reply": conversation.status == "open"
+                and next((m.sender for m in messages if m.sender != "assistant"), None) == "customer",
+            }
+        )
+
+    data = {"conversations": items}
+    active_id = request.GET.get("conversation")
+    if active_id:
+        active = get_object_or_404(Conversation, id=active_id)
+        data["active"] = {
+            "id": active.id,
+            "status": active.status,
+            "messages": _serialize_messages(active),
+        }
+    return JsonResponse(data)
+
+
 @staff_member_required
 @require_POST
 def agent_reply(request, conversation_id):
     conversation = get_object_or_404(Conversation, id=conversation_id)
     body = request.POST.get("message", "").strip()
+    if not body and _wants_json(request):
+        return JsonResponse({"error": "Please enter a reply."}, status=400)
     if body:
         ChatMessage.objects.create(
             conversation=conversation,
@@ -161,6 +206,14 @@ def agent_reply(request, conversation_id):
                 message=body[:255],
                 icon="bi-chat-heart",
             )
+    if _wants_json(request):
+        return JsonResponse(
+            {
+                "id": conversation.id,
+                "status": conversation.status,
+                "messages": _serialize_messages(conversation),
+            }
+        )
     return redirect(f"/support/inbox/?conversation={conversation.id}")
 
 

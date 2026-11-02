@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
 
 from .models import ChatMessage, Conversation
 
@@ -11,10 +13,18 @@ class ChatMessageInline(admin.TabularInline):
 
 @admin.register(Conversation)
 class ConversationAdmin(admin.ModelAdmin):
-    list_display = ["id", "user", "subject", "status", "updated_at"]
+    list_display = ["id", "user", "subject", "status", "updated_at", "live_chat"]
     list_filter = ["status", "updated_at"]
     search_fields = ["user__username", "subject", "messages__body"]
+    readonly_fields = ["live_chat"]
     inlines = [ChatMessageInline]
+
+    @admin.display(description="Live chat")
+    def live_chat(self, obj):
+        if not obj.pk:
+            return "-"
+        url = reverse("support:inbox") + f"?conversation={obj.pk}"
+        return format_html('<a class="button" href="{}">Reply in live chat</a>', url)
 
 
 @admin.register(ChatMessage)

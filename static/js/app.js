@@ -419,6 +419,143 @@
         });
     }
 
+    // Staff support inbox: live thread, live conversation list and replies without a page reload.
+    function setupSupportInbox() {
+        const inbox = document.querySelector("[data-inbox]");
+        if (!inbox) return;
+        const endpoint = inbox.dataset.inbox;
+        const activeId = inbox.dataset.active;
+        const list = inbox.querySelector("[data-inbox-list]");
+        const count = inbox.querySelector("[data-inbox-count]");
+        const thread = inbox.querySelector("[data-inbox-thread]");
+        const status = inbox.querySelector("[data-inbox-status]");
+        const form = inbox.querySelector("[data-inbox-reply]");
+        const input = form?.querySelector("textarea");
+        let lastMessageId = null;
+
+        const renderThread = (items) => {
+            if (!thread) return;
+            const newest = items.length ? items[items.length - 1].id : null;
+            if (newest === lastMessageId) return;
+            const nearBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 80;
+            thread.replaceChildren();
+            items.forEach((item) => {
+                const bubble = document.createElement("div");
+                bubble.className = `sk-bubble sk-bubble--${item.sender}`;
+                const who = document.createElement("strong");
+                const body = document.createElement("p");
+                const time = document.createElement("small");
+                who.textContent = item.sender_label;
+                body.textContent = item.body;
+                time.textContent = item.created_at;
+                bubble.append(who, body, time);
+                thread.append(bubble);
+            });
+            if (nearBottom || lastMessageId === null) thread.scrollTop = thread.scrollHeight;
+            lastMessageId = newest;
+        };
+
+        const renderList = (items) => {
+            if (!list) return;
+            if (count) count.textContent = items.length;
+            list.replaceChildren();
+            items.forEach((item) => {
+                const link = document.createElement("a");
+                link.href = `?conversation=${item.id}`;
+                link.className = `sk-convo${String(item.id) === activeId ? " active" : ""}`;
+                const avatar = document.createElement("span");
+                avatar.className = "sk-avatar";
+                avatar.style.cssText = "width: 38px; height: 38px";
+                avatar.textContent = item.name === "Guest shopper" ? "?" : item.name[0].toUpperCase();
+                const text = document.createElement("span");
+                text.style.minWidth = "0";
+                const name = document.createElement("strong");
+                const preview = document.createElement("small");
+                name.textContent = item.name;
+                preview.textContent = item.preview;
+                text.append(name, preview);
+                const dot = document.createElement("span");
+                dot.className = `sk-dot${item.status === "closed" ? " closed" : item.awaiting_reply ? " waiting" : ""}`;
+                dot.setAttribute(
+                    "aria-label",
+                    item.status === "closed" ? "Closed" : item.awaiting_reply ? "Awaiting reply" : "Open"
+                );
+                link.append(avatar, text, dot);
+                list.append(link);
+            });
+            if (!items.length) {
+                const empty = document.createElement("p");
+                empty.className = "sk-muted";
+                empty.style.padding = "8px";
+                empty.textContent = "No support conversations yet.";
+                list.append(empty);
+            }
+        };
+
+        const load = async () => {
+            try {
+                const url = activeId ? `${endpoint}?conversation=${activeId}` : endpoint;
+                const response = await fetch(url, { headers: { Accept: "application/json" } });
+                if (!response.ok) return;
+                const data = await response.json();
+                renderList(data.conversations);
+                if (data.active) {
+                    renderThread(data.active.messages);
+                    if (status) status.textContent = data.active.status === "closed" ? "Closed" : "Open";
+                }
+            } catch (error) {
+                // Poll again after a transient connection failure.
+            }
+        };
+
+        if (thread) thread.scrollTop = thread.scrollHeight;
+        load();
+        window.setInterval(load, 4000);
+
+        if (!form || !input) return;
+        const send = async () => {
+            const message = input.value.trim();
+            if (!message) return;
+            const button = form.querySelector("button[type=submit]");
+            input.disabled = true;
+            if (button) button.disabled = true;
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "X-CSRFToken": csrfToken(),
+                        Accept: "application/json",
+                    },
+                    body: new URLSearchParams({ message }),
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "Unable to send reply.");
+                input.value = "";
+                lastMessageId = undefined;
+                renderThread(data.messages);
+                thread.scrollTop = thread.scrollHeight;
+                load();
+            } catch (error) {
+                showToast(error.message);
+            } finally {
+                input.disabled = false;
+                if (button) button.disabled = false;
+                input.focus();
+            }
+        };
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            send();
+        });
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                send();
+            }
+        });
+    }
+
     // Checkout: picking a saved address fills the delivery fields; "New address" clears them.
     function setupAddressPicker() {
         const form = document.getElementById("checkoutForm");
@@ -594,6 +731,7 @@
         setupCartForms();
         setupGallery();
         setupChat();
+        setupSupportInbox();
         setupPayment();
         setupAddressPicker();
         setupDigitFields();

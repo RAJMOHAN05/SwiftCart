@@ -6,16 +6,17 @@
         <div>
             <span class="sk-kicker"><i class="bi bi-headset"></i> Customer care</span>
             <h1 class="sk-h2" style="margin-top: 6px">Support inbox</h1>
-            <p class="sk-muted" style="margin: 8px 0 0">Reply to shoppers; their chat updates automatically.</p>
+            <p class="sk-muted" style="margin: 8px 0 0">Chat live with shoppers. New messages appear here automatically and your replies reach their chat window within seconds.</p>
         </div>
         <a class="sk-btn" href="{% url 'accounts:seller_dashboard' %}"><i class="bi bi-bar-chart"></i> Analytics</a>
     </div>
 </section>
 
 <section class="sk-section" style="padding-top: 24px">
-<div class="sk-container sk-inbox">
+<div class="sk-container sk-inbox" data-inbox="{% url 'support:inbox_api' %}" data-active="{{ active.id|default:'' }}">
     <aside class="sk-card sk-convos">
-        <div class="sk-panel-head" style="padding: 6px 8px 0"><h2>Conversations</h2><span class="sk-badge">{{ conversations|length }}</span></div>
+        <div class="sk-panel-head" style="padding: 6px 8px 0"><h2>Conversations</h2><span class="sk-badge" data-inbox-count>{{ conversations|length }}</span></div>
+        <div data-inbox-list>
         {% for conversation in conversations %}
         <a href="?conversation={{ conversation.id }}" class="sk-convo {% if active.id == conversation.id %}active{% endif %}">
             <span class="sk-avatar" style="width: 38px; height: 38px">{% if conversation.user %}{{ conversation.user.username|first|upper }}{% else %}?{% endif %}</span>
@@ -23,19 +24,20 @@
             <span class="sk-dot {% if conversation.status == 'closed' %}closed{% endif %}" aria-label="{{ conversation.get_status_display }}"></span>
         </a>
         {% empty %}<p class="sk-muted" style="padding: 8px">No support conversations yet.</p>{% endfor %}
+        </div>
     </aside>
     <div class="sk-card sk-panel">
         {% if active %}
         <div class="sk-panel-head">
-            <div><h2>{% if active.user %}{{ active.user.username }}{% else %}Guest shopper{% endif %}</h2><span>{{ active.subject }} · {{ active.get_status_display }}</span></div>
+            <div><h2>{% if active.user %}{{ active.user.username }}{% else %}Guest shopper{% endif %}</h2><span>{{ active.subject }} · <span data-inbox-status>{{ active.get_status_display }}</span></span></div>
             <form method="post" action="{% url 'support:close' active.id %}">{% csrf_token %}<button class="sk-btn sk-btn--sm" type="submit"><i class="bi bi-check2-circle"></i> Close</button></form>
         </div>
-        <div class="sk-thread">
+        <div class="sk-thread" data-inbox-thread>
             {% for message in thread %}
             <div class="sk-bubble sk-bubble--{{ message.sender }}"><strong>{{ message.get_sender_display }}</strong><p>{{ message.body }}</p><small>{{ message.created_at|date:"d M, h:i A" }}</small></div>
             {% empty %}<p class="sk-muted">No messages yet.</p>{% endfor %}
         </div>
-        <form class="sk-reply" method="post" action="{% url 'support:agent_reply' active.id %}">{% csrf_token %}<label class="visually-hidden" for="agentReply">Reply</label><textarea id="agentReply" name="message" maxlength="1200" required placeholder="Write a helpful reply..."></textarea><button class="sk-btn sk-btn--accent" type="submit" style="align-self: flex-end"><i class="bi bi-send"></i> Send reply</button></form>
+        <form class="sk-reply" data-inbox-reply method="post" action="{% url 'support:agent_reply' active.id %}">{% csrf_token %}<label class="visually-hidden" for="agentReply">Reply</label><textarea id="agentReply" name="message" maxlength="1200" required placeholder="Write a helpful reply... (Enter to send, Shift+Enter for a new line)"></textarea><button class="sk-btn sk-btn--accent" type="submit" style="align-self: flex-end"><i class="bi bi-send"></i> Send reply</button></form>
         {% else %}
         <div class="sk-empty"><i class="bi bi-chat-dots"></i><h2>No conversation selected</h2><p>New customer messages will appear here.</p></div>
         {% endif %}

@@ -52,3 +52,51 @@ class SupportFormattingTests(TestCase):
         from .views import _serialize_messages
         times = [item["created_at"] for item in _serialize_messages(conversation)]
         self.assertEqual(times, ["03:30 PM", "03:35 PM"])  # 10:00 UTC is 3:30 PM in Asia/Kolkata
+
+
+class LiveSupportChatTests(TestCase):
+    def setUp(self):
+        self.staff = User.objects.create_user("agent", password="StrongPass123", is_staff=True)
+
+    def test_agent_reply_reaches_customer_and_bot_steps_back(self):
+        self.client.post(reverse("support:chat_api"), {"message": "Need help with a return"})
+        conversation = Conversation.objects.get()
+
+        customer = self.client
+        staff = self.client_class()
+        staff.force_login(self.staff)
+
+        api = staff.get(reverse("support:inbox_api") + f"?conversation={conversation.id}").json()
+        self.assertTrue(api["conversations"][0]["awaiting_reply"])
+        self.assertEqual(api["active"]["messages"][0]["sender"], "customer")
+
+        reply = staff.post(
+            reverse("support:agent_reply", args=[conversation.id]),
+            {"message": "Hi, I can help. What's your order number?"},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(reply.status_code, 200)
+        self.assertEqual(reply.json()["messages"][-1]["sender"], "agent")
+        self.assertFalse(staff.get(reverse("support:inbox_api")).json()["conversations"][0]["awaiting_reply"])
+
+        # The customer's chat window shows the agent reply...
+        messages = customer.get(reverse("support:chat_api")).json()["messages"]
+        self.assertEqual(messages[-1]["sender"], "agent")
+
+        # ...and once a human has joined, the bot no longer answers.
+        messages = customer.post(reverse("support:chat_api"), {"message": "Order 42"}).json()["messages"]
+        self.assertEqual([m["sender"] for m in messages][-2:], ["agent", "customer"])
+
+    def test_empty_json_reply_is_rejected(self):
+        conversation = Conversation.objects.create(session_key="abc")
+        self.client.force_login(self.staff)
+        response = self.client.post(
+            reverse("support:agent_reply", args=[conversation.id]),
+            {"message": "  "},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_inbox_api_is_staff_only(self):
+        response = self.client.get(reverse("support:inbox_api"))
+        self.assertEqual(response.status_code, 302)
