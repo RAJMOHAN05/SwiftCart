@@ -14,14 +14,27 @@
         </div>
         {% if featured_products %}
         <div class="sk-hero-board" aria-label="Featured products">
+            <span class="sk-board-blob" aria-hidden="true"></span>
+            <span class="sk-board-tag"><i class="sk-live-dot" aria-hidden="true"></i> Trending now</span>
             {% for product in featured_products|slice:":3" %}
             <a class="sk-polaroid sk-polaroid--{{ forloop.counter }}" href="{{ product.get_absolute_url }}">
-                {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>{% endif %}
+                <span class="sk-polaroid-media">
+                    {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>{% endif %}
+                    {% if product.discount_percentage %}<span class="sk-polaroid-off">−{{ product.discount_percentage }}%</span>{% endif %}
+                </span>
+                <span class="sk-polaroid-cat">{{ product.category.name }}</span>
                 <span class="sk-polaroid-name">{{ product.name }}</span>
-                <b>₹{{ product.price|floatformat:"-2g" }}</b>
+                <span class="sk-polaroid-price">
+                    <b>₹{{ product.price|floatformat:"-2g" }}</b>
+                    {% if product.original_price and product.discount_percentage %}<del>₹{{ product.original_price|floatformat:"-2g" }}</del>{% endif %}
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </span>
             </a>
             {% endfor %}
-            <span class="sk-burst" aria-hidden="true">{% if deal_product %}UP TO<br>{{ deal_product.discount_percentage }}%{% else %}NEW<br>DROPS{% endif %}</span>
+            <span class="sk-burst" aria-hidden="true"><span>{% if deal_product %}UP TO<br><strong>{{ deal_product.discount_percentage }}%</strong><br>OFF{% else %}NEW<br><strong>DROPS</strong>{% endif %}</span></span>
+            <span class="sk-board-note" aria-hidden="true"><i class="bi bi-truck"></i> Free delivery ₹999+</span>
+            <span class="sk-spark sk-spark--1" aria-hidden="true">✦</span>
+            <span class="sk-spark sk-spark--2" aria-hidden="true">✦</span>
         </div>
         {% endif %}
     </div>
