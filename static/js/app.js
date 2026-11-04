@@ -590,19 +590,10 @@
     function setupHeader() {
         const header = document.querySelector(".sk-header");
         if (header) {
-            let compact = false;
             let ticking = false;
             const update = () => {
                 ticking = false;
-                // Separate on/off thresholds stop the header from flickering when its own
-                // height change nudges the scroll position.
-                if (!compact && window.scrollY > 80) {
-                    compact = true;
-                    header.classList.add("is-scrolled");
-                } else if (compact && window.scrollY < 10) {
-                    compact = false;
-                    header.classList.remove("is-scrolled");
-                }
+                header.classList.toggle("is-scrolled", window.scrollY > 8);
             };
             window.addEventListener(
                 "scroll",

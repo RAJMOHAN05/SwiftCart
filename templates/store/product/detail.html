@@ -84,7 +84,7 @@
     <div class="sk-container">
         <div class="sk-section-head">
             <h2 class="sk-h2">Ratings &amp; reviews</h2>
-            <div class="sk-big-rating"><strong>{{ product.average_rating }}</strong><span aria-hidden="true">★</span><span class="sk-muted">{{ product.review_count }} review{{ product.review_count|pluralize }}</span></div>
+            {% if product.review_count %}<div class="sk-big-rating"><strong>{{ product.average_rating }}</strong><span aria-hidden="true">★</span><span class="sk-muted">{{ product.review_count }} review{{ product.review_count|pluralize }}</span></div>{% endif %}
         </div>
         <div class="sk-reviews">
             <div>

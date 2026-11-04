@@ -173,7 +173,7 @@ class StoreTests(TestCase):
         self.assertContains(response, "20261101.3")
         worker = self.client.get(reverse("service_worker"))
         self.assertEqual(worker.status_code, 200)
-        self.assertContains(worker, "swiftcart-phase2-v28")
+        self.assertContains(worker, "swiftcart-phase2-v29")
         self.assertContains(worker, "networkFirst")
 
 
@@ -375,3 +375,32 @@ class SiteBasicsTests(TestCase):
         response = self.client.get("/favicon.ico")
         self.assertEqual(response.status_code, 301)
         self.assertTrue(response["Location"].endswith("images/pwa-icon.svg"))
+
+
+class DesignSystemTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name="Audio", slug="audio")
+        self.product = Product.objects.create(category=category, name="Speaker", slug="speaker",
+                                              price=Decimal("999.00"), stock=3)
+
+    def test_site_uses_one_font_family(self):
+        response = self.client.get(reverse("store:home"))
+        self.assertContains(response, "family=Rubik")
+        self.assertNotContains(response, "Figtree")
+        with open("static/css/sticker.css", encoding="utf-8") as stylesheet:
+            css = stylesheet.read()
+        self.assertIn('--sk-font: "Rubik"', css)
+        self.assertNotIn("Figtree", css)
+
+    def test_header_order_is_logo_shop_search_account(self):
+        html = self.client.get(reverse("store:home")).content.decode()
+        positions = [html.index(mark) for mark in ('class="sk-logo"', 'class="sk-shop-menu"', 'class="sk-search"', 'class="sk-nav ')]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_big_rating_only_shows_once_there_are_reviews(self):
+        response = self.client.get(self.product.get_absolute_url())
+        self.assertNotContains(response, "sk-big-rating")
+        user = User.objects.create_user(username="reviewer", password="StrongPass123")
+        Review.objects.create(product=self.product, user=user, rating=4, title="Nice", comment="Good sound.")
+        response = self.client.get(self.product.get_absolute_url())
+        self.assertContains(response, "sk-big-rating")

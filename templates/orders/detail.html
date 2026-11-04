@@ -50,7 +50,7 @@
             <div class="sk-card sk-summary">
             <h2>Payment</h2>
             <div class="sk-row"><span>Subtotal</span><strong>₹{{ order.subtotal|floatformat:"2g" }}</strong></div>
-            <div class="sk-row"><span>Discount</span><strong class="sk-discount">− ₹{{ order.discount|floatformat:"2g" }}</strong></div>
+            {% if order.discount %}<div class="sk-row"><span>Discount</span><strong class="sk-discount">− ₹{{ order.discount|floatformat:"2g" }}</strong></div>{% endif %}
             {% if order.coupon_code %}<p><span class="sk-badge sk-badge--lime"><i class="bi bi-tag"></i> {{ order.coupon_code }}</span></p>{% endif %}
             <div class="sk-row sk-total"><span>Total</span><strong>₹{{ order.total|floatformat:"2g" }}</strong></div>
             <p class="sk-address" style="margin-top: 16px"><strong>Deliver to</strong><br>{{ order.full_name }}<br>{{ order.address }}<br>{{ order.city }} {{ order.postal_code }}<br>{{ order.phone }}</p>

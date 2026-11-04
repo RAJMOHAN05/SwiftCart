@@ -48,7 +48,7 @@
         </form>
         {% if cart.coupon %}<p><span class="sk-badge sk-badge--lime"><i class="bi bi-tag-fill"></i> {{ cart.coupon.code }} · {{ cart.coupon.discount }}% off</span></p>{% endif %}
         <div class="sk-row"><span>Subtotal</span><strong>₹{{ cart.get_subtotal|floatformat:"2g" }}</strong></div>
-        <div class="sk-row"><span>Discount</span><strong class="sk-discount">− ₹{{ cart.get_discount|floatformat:"2g" }}</strong></div>
+        {% if cart.get_discount %}<div class="sk-row"><span>Discount</span><strong class="sk-discount">− ₹{{ cart.get_discount|floatformat:"2g" }}</strong></div>{% endif %}
         <div class="sk-row"><span>Delivery</span><strong>Free</strong></div>
         <div class="sk-row sk-total"><span>Total</span><strong>₹{{ cart.get_total_price|floatformat:"2g" }}</strong></div>
         <a class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" style="margin-top: 16px" href="{% url 'orders:order_create' %}"><i class="bi bi-lock"></i> Secure checkout</a>

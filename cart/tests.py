@@ -144,3 +144,18 @@ class AjaxCartAddTests(TestCase):
         self.ajax_add(1)
         page = self.client.get(reverse("store:product_list"))
         self.assertContains(page, '<b class="sk-count" data-cart-count >1</b>', html=False)
+
+
+class CartSummaryTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name="Audio", slug="audio")
+        self.product = Product.objects.create(category=category, name="Speaker", slug="speaker",
+                                              price=Decimal("1000.00"), stock=3)
+        self.client.post(reverse("cart:cart_add", args=[self.product.id]), {"quantity": 1, "override": ""})
+
+    def test_discount_row_only_shows_when_there_is_a_discount(self):
+        self.assertNotContains(self.client.get(reverse("cart:cart_detail")), "sk-discount")
+        now = timezone.now()
+        Coupon.objects.create(code="SAVE10", valid_from=now - timedelta(days=1), valid_to=now + timedelta(days=1), discount=10, active=True)
+        self.client.post(reverse("cart:coupon_apply"), {"code": "SAVE10"})
+        self.assertContains(self.client.get(reverse("cart:cart_detail")), "sk-discount")

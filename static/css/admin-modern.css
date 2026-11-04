@@ -60,12 +60,12 @@ div.breadcrumbs{padding:13px clamp(18px,3vw,42px);border-bottom:1px solid rgba(2
 .admin-welcome p{max-width:650px;margin:0;color:#adb7c7;font-size:13px;line-height:1.6}
 .admin-eyebrow{color:#b8aaff;font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
 .admin-welcome-actions{display:flex;flex:none;gap:9px}
-.admin-welcome-actions a{display:inline-flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid #715bea;border-radius:11px;background:#715bea;color:#fff!important;font-size:11px;font-weight:800;text-decoration:none}
+.admin-welcome-actions a{text-decoration:none!important;display:inline-flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid #715bea;border-radius:11px;background:#715bea;color:#fff!important;font-size:11px;font-weight:800;text-decoration:none}
 .admin-welcome-actions a.secondary{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06)}
 
 .dashboard #content{width:auto}
 .dashboard #content-main{width:calc(100% - 340px)}
-.dashboard #content-related{width:310px;margin-right:0}
+.dashboard #content-related{width:310px;margin-right:0;background:transparent;box-shadow:none}
 .module,.inline-group{overflow:hidden;border:1px solid var(--hairline-color);border-radius:16px;background:var(--body-bg);box-shadow:0 8px 26px rgba(24,31,44,.06)}
 .module h2,.module caption,.inline-group h2{padding:13px 16px;background:linear-gradient(100deg,#6750e8,#8069f1);color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em}
 .module h3{padding:14px 16px 7px;color:var(--body-quiet-color);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
