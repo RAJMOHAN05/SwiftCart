@@ -100,3 +100,11 @@ class LiveSupportChatTests(TestCase):
     def test_inbox_api_is_staff_only(self):
         response = self.client.get(reverse("support:inbox_api"))
         self.assertEqual(response.status_code, 302)
+
+    def test_opening_chat_does_not_create_a_conversation(self):
+        response = self.client.get(reverse("support:chat_api"))
+        self.assertEqual(response.json()["messages"], [])
+        self.assertEqual(Conversation.objects.count(), 0)
+
+        self.client.post(reverse("support:chat_api"), {"message": "Hello"})
+        self.assertEqual(Conversation.objects.count(), 1)

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load store_extras %}
 {% load static %}
 {% block title %}Checkout | SwiftCart{% endblock %}
 
@@ -99,7 +100,7 @@
                 <h2>Order summary</h2>
                 {% for item in cart %}
                 <div class="sk-checkout-item">
-                    <span class="sk-thumb">{% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="">{% else %}<i class="bi bi-box-seam"></i>{% endif %}<b>{{ item.quantity }}</b></span>
+                    <span class="sk-thumb">{% if item.product.image_url %}<img src="{{ item.product.image_url|img_width:200 }}" alt="">{% else %}<i class="bi bi-box-seam"></i>{% endif %}<b>{{ item.quantity }}</b></span>
                     <span><strong>{{ item.product.name }}</strong><small>₹{{ item.price|floatformat:"-2g" }} each</small></span>
                     <strong>₹{{ item.total_price|floatformat:"-2g" }}</strong>
                 </div>

@@ -6,8 +6,10 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, FloatField, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.templatetags.static import static
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -353,3 +355,39 @@ def recommendation_api(request):
             ],
         }
     )
+
+
+def robots_txt(request):
+    lines = [
+        "User-agent: *",
+        "Disallow: /admin/",
+        "Disallow: /accounts/",
+        "Disallow: /cart/",
+        "Disallow: /orders/",
+        "Disallow: /support/",
+        "Disallow: /api/",
+        "Disallow: /wishlist/",
+        f"Sitemap: {request.build_absolute_uri(reverse('store:sitemap'))}",
+    ]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
+
+
+def sitemap_xml(request):
+    pages = [reverse("store:home"), reverse("store:product_list"), reverse("store:help")]
+    pages += [category.get_absolute_url() for category in Category.objects.all()]
+    pages += [brand.get_absolute_url() for brand in Brand.objects.all()]
+    return render(
+        request,
+        "store/sitemap.xml",
+        {
+            "pages": [request.build_absolute_uri(page) for page in pages],
+            "products": Product.objects.filter(available=True).only("id", "slug", "updated_at"),
+            "site": f"{request.scheme}://{request.get_host()}",
+        },
+        content_type="application/xml",
+    )
+
+
+def favicon(request):
+    # Resolved per request: with hashed static files the manifest only exists after collectstatic.
+    return redirect(static("images/pwa-icon.svg"), permanent=True)

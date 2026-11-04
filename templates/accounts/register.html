@@ -16,6 +16,7 @@
         <h2>Create account</h2>
         <p>It takes less than a minute.</p>
         <form method="post">{% csrf_token %}{{ form.as_p }}<button class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" type="submit">Create account</button></form>
+        {% include "accounts/_google_login.html" %}
         <span class="sk-auth-foot">Already registered? <a href="{% url 'login' %}">Log in</a></span>
     </div>
 </section>

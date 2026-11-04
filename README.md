@@ -2,7 +2,7 @@
 
 SwiftCart is a placement-ready Django e-commerce platform with a polished,
 responsive storefront, explainable recommendations, operational analytics,
-customer support, PWA installation and production deployment automation.
+customer support, PWA installation and a one-file Render deployment.
 
 ## Phase 2 features
 
@@ -35,18 +35,18 @@ customer support, PWA installation and production deployment automation.
   order updates and support-reply alerts.
 - **PWA** — root service worker, offline screen, install prompt, app manifest,
   maskable icon and shortcuts.
-- **AWS deployment** — Ubuntu EC2, PostgreSQL, Gunicorn, systemd, Nginx and HTTPS
-  instructions in `deploy/README_AWS.md`.
-- **GitHub Actions CI/CD** — PostgreSQL tests, migration validation, static
-  build, Docker build and verified-main deployment to EC2.
+- **Cloud deployment** — Supabase PostgreSQL with the app hosted on Render,
+  configured by `render.yaml`.
+- **GitHub Actions CI** — PostgreSQL tests, migration validation and static
+  build.
 
 ## Technology
 
 - Python 3.13 and Django 6
-- SQLite locally; PostgreSQL in Docker and production
+- SQLite locally; Supabase PostgreSQL in production
 - ReportLab for invoices
 - Bootstrap, custom responsive CSS, vanilla JavaScript and Chart.js
-- Gunicorn, WhiteNoise, Nginx, Docker and GitHub Actions
+- Gunicorn, WhiteNoise, Render and GitHub Actions
 
 ## Clean local setup
 
@@ -113,14 +113,27 @@ Never commit real credentials.
 For Gmail, an app password is required when two-factor authentication is
 enabled. A normal account password should not be used.
 
-## Docker with PostgreSQL
+## Login with Google
+
+The login and register pages show a "Continue with Google" button once Google
+OAuth credentials are set (via django-allauth).
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), configure the
+   OAuth consent screen, then create an **OAuth client ID** of type
+   **Web application**.
+2. Add this **Authorized redirect URI**:
+   `http://127.0.0.1:8000/accounts/google/login/callback/`
+   (add your production domain's equivalent when deploying).
+3. Put the credentials in `.env` (Django reads this file automatically on
+   startup; real environment variables take priority):
 
 ```bash
-docker compose up --build
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-client-secret
 ```
 
-The web service waits for PostgreSQL, applies committed migrations, loads the
-demo catalogue and starts Gunicorn.
+A first Google login creates a SwiftCart user with the Google account's email.
+Open the site at `127.0.0.1` (not `localhost`) so the redirect URI matches.
 
 ## Tests and release checks
 
@@ -135,21 +148,34 @@ The included suite covers catalogue filters, recommendations, AJAX wishlist,
 cart/coupon behaviour, checkout email, tracking events, private PDF invoices,
 real-time order notifications, admin reporting and customer support chat.
 
-## AWS EC2 and CI/CD
+## Deploy with Supabase and Render
 
-Read `deploy/README_AWS.md`. It includes the security-group rules, PostgreSQL
-creation, production environment variables, systemd/Nginx setup, Certbot HTTPS,
-GitHub environment secrets and health checks.
+Supabase hosts the PostgreSQL database and Render runs the Django app.
 
-The GitHub deployment workflow expects:
+1. Create a [Supabase](https://supabase.com/) project in the Southeast Asia
+   (Singapore) region. Click **Connect** and copy the **Session pooler** string.
+   The direct connection is IPv6-only by default, so use the pooler.
+2. On [Render](https://render.com/), choose **New > Blueprint** and select this
+   repository. Render reads `render.yaml` and asks for `DATABASE_URL`, plus the
+   optional Google login credentials. Each deploy runs `build.sh`, which applies
+   migrations.
+3. Load data and create an admin from your computer, with `DATABASE_URL` set to
+   the same string (the free plan has no server shell):
 
-- `EC2_HOST`
-- `EC2_USER`
-- `EC2_SSH_KEY`
+```bash
+export DATABASE_URL='postgresql://...'
+python manage.py seed_store
+python manage.py createsuperuser
+```
 
-Actual AWS provisioning and external email delivery require your own AWS
-account, domain/server values and SMTP credentials. No secret or account
-credential is included in this repository.
+4. For Google login, add
+   `https://YOUR-SITE.onrender.com/accounts/google/login/callback/` as an
+   authorized redirect URI.
+
+On Render's free plan the site sleeps after 15 minutes without traffic and the
+next visit takes about a minute. It also blocks SMTP ports, so emails need a
+paid plan or an email service with an HTTP API. No secret or account credential
+is included in this repository.
 
 ## Important payment note
 

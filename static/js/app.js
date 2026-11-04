@@ -335,8 +335,30 @@
         const endpoint = shell.dataset.chatEndpoint;
         let pollTimer = null;
 
+        const name = shell.dataset.chatName;
+        let lastMessageId;
+
+        const welcome = () => {
+            const card = document.createElement("div");
+            card.className = "chat-welcome";
+            const icon = document.createElement("span");
+            icon.className = "chat-welcome-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.innerHTML = '<i class="bi bi-emoji-smile"></i>';
+            const title = document.createElement("strong");
+            title.textContent = name ? `Hi ${name}! 👋` : "Hi there! 👋";
+            const text = document.createElement("p");
+            text.textContent =
+                "Ask about orders, returns, payments or products. Our assistant answers instantly, and a real person from our team can join the chat.";
+            card.append(icon, title, text);
+            return card;
+        };
+
         const render = (items) => {
-            messages.replaceChildren();
+            const newest = items.length ? items[items.length - 1].id : null;
+            if (newest === lastMessageId) return;
+            lastMessageId = newest;
+            messages.replaceChildren(welcome());
             items.forEach((item) => {
                 const bubble = document.createElement("div");
                 bubble.className =
@@ -348,7 +370,8 @@
                 const body = document.createElement("span");
                 const time = document.createElement("small");
                 body.textContent = item.body;
-                time.textContent = `${item.sender_label} · ${item.created_at}`;
+                time.textContent =
+                    item.sender === "customer" ? item.created_at : `${item.sender_label} · ${item.created_at}`;
                 bubble.append(body, time);
                 messages.append(bubble);
             });
@@ -368,6 +391,10 @@
 
         const open = () => {
             windowElement.classList.add("open");
+            shell.classList.add("is-open");
+            toggle.setAttribute("aria-expanded", "true");
+            toggle.setAttribute("aria-label", "Close support chat");
+            if (!messages.childElementCount) messages.append(welcome());
             load();
             window.clearInterval(pollTimer);
             pollTimer = window.setInterval(load, 4000);
@@ -375,6 +402,9 @@
         };
         const hide = () => {
             windowElement.classList.remove("open");
+            shell.classList.remove("is-open");
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", "Open support chat");
             window.clearInterval(pollTimer);
         };
         toggle.addEventListener("click", () =>
@@ -556,6 +586,49 @@
         });
     }
 
+    // Header: compact once the page scrolls, and "/" jumps to the search box.
+    function setupHeader() {
+        const header = document.querySelector(".sk-header");
+        if (header) {
+            let compact = false;
+            let ticking = false;
+            const update = () => {
+                ticking = false;
+                // Separate on/off thresholds stop the header from flickering when its own
+                // height change nudges the scroll position.
+                if (!compact && window.scrollY > 80) {
+                    compact = true;
+                    header.classList.add("is-scrolled");
+                } else if (compact && window.scrollY < 10) {
+                    compact = false;
+                    header.classList.remove("is-scrolled");
+                }
+            };
+            window.addEventListener(
+                "scroll",
+                () => {
+                    if (!ticking) {
+                        ticking = true;
+                        window.requestAnimationFrame(update);
+                    }
+                },
+                { passive: true }
+            );
+            update();
+        }
+
+        const search = document.getElementById("siteSearch");
+        if (!search) return;
+        document.addEventListener("keydown", (event) => {
+            if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target.isContentEditable || target.closest?.("input, textarea, select")) return;
+            event.preventDefault();
+            search.focus();
+            search.select();
+        });
+    }
+
     // Checkout: picking a saved address fills the delivery fields; "New address" clears them.
     function setupAddressPicker() {
         const form = document.getElementById("checkoutForm");
@@ -687,9 +760,12 @@
                     .then((registration) => registration.update())
                     .catch(() => {});
             });
+            // Reload only when an updated worker replaces an older one. On a first visit the
+            // page already came from the network, so reloading would just load it twice.
+            const hadController = Boolean(navigator.serviceWorker.controller);
             let refreshing = false;
             navigator.serviceWorker.addEventListener("controllerchange", () => {
-                if (refreshing) return;
+                if (!hadController || refreshing) return;
                 refreshing = true;
                 window.location.reload();
             });
@@ -724,6 +800,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
         setupTheme();
+        setupHeader();
         setupAlerts();
         setupCountdown();
         setupNotifications();

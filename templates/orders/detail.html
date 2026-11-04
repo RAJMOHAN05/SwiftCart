@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load store_extras %}
 {% block title %}Order #{{ order.id }} | SwiftCart{% endblock %}
 {% block content %}
 <section class="sk-page-head">
@@ -38,7 +39,7 @@
             <div class="sk-panel-head"><h2>Items</h2></div>
             {% for item in order_items %}
             <div class="sk-order-item">
-                <a class="sk-thumb" href="{{ item.product.get_absolute_url }}">{% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">{% else %}<span aria-hidden="true">{{ item.product.category.icon }}</span>{% endif %}</a>
+                <a class="sk-thumb" href="{{ item.product.get_absolute_url }}">{% if item.product.image_url %}<img src="{{ item.product.image_url|img_width:200 }}" alt="{{ item.product.name }}">{% else %}<span aria-hidden="true">{{ item.product.category.icon }}</span>{% endif %}</a>
                 <div><strong><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></strong><small>₹{{ item.price|floatformat:"-2g" }} × {{ item.quantity }}</small></div>
                 <strong>₹{{ item.get_cost|floatformat:"-2g" }}</strong>
                 {% if item.can_review %}<div class="sk-item-actions"><a class="sk-btn sk-btn--sm sk-btn--accent" href="{{ item.product.get_absolute_url }}#reviews"><i class="bi bi-star"></i> Write review</a></div>{% elif item.review_submitted %}<div class="sk-item-actions"><span class="sk-badge sk-badge--lime"><i class="bi bi-check-circle-fill"></i> Reviewed</span></div>{% endif %}

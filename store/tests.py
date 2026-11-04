@@ -325,3 +325,53 @@ class ProductGalleryTests(TestCase):
         self.assertContains(response, "data-gallery-thumb", count=3)
         self.assertContains(response, "Headphones, photo 1 of 3")
         self.assertContains(response, "Next photo")
+
+
+class SiteBasicsTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name="Electronics", slug="electronics")
+        self.product = Product.objects.create(
+            category=category,
+            name="Test Headphones",
+            slug="test-headphones",
+            price=Decimal("999.00"),
+            stock=5,
+            image_url="https://images.pexels.com/photos/1/p.jpeg?auto=compress&cs=tinysrgb&w=900",
+        )
+
+    def test_robots_txt_points_to_sitemap(self):
+        response = self.client.get("/robots.txt")
+        self.assertEqual(response["Content-Type"], "text/plain")
+        self.assertContains(response, "Disallow: /admin/")
+        self.assertContains(response, "Sitemap: http://testserver/sitemap.xml")
+
+    def test_sitemap_lists_products_and_categories(self):
+        response = self.client.get("/sitemap.xml")
+        self.assertEqual(response["Content-Type"], "application/xml")
+        self.assertContains(response, f"http://testserver{self.product.get_absolute_url()}")
+        self.assertContains(response, "http://testserver/category/electronics/")
+
+    def test_missing_page_uses_branded_404(self):
+        response = self.client.get("/no-such-page/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "This page wandered off", status_code=404)
+
+    def test_product_page_has_share_preview_tags(self):
+        response = self.client.get(self.product.get_absolute_url())
+        self.assertContains(response, '<meta property="og:type" content="product">')
+        self.assertContains(response, "w=1200")
+
+    def test_img_width_resizes_only_cdn_images(self):
+        from .templatetags.store_extras import img_width
+
+        self.assertEqual(
+            img_width(self.product.image_url, 300),
+            "https://images.pexels.com/photos/1/p.jpeg?auto=compress&cs=tinysrgb&w=300",
+        )
+        self.assertEqual(img_width("https://example.com/a.jpg?w=900", 300), "https://example.com/a.jpg?w=900")
+        self.assertEqual(img_width("", 300), "")
+
+    def test_favicon_redirects_to_the_app_icon(self):
+        response = self.client.get("/favicon.ico")
+        self.assertEqual(response.status_code, 301)
+        self.assertTrue(response["Location"].endswith("images/pwa-icon.svg"))

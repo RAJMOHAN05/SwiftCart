@@ -4,7 +4,7 @@ const CACHE_NAME = "swiftcart-phase2-v28";
 const OFFLINE_URL = "{% url 'offline' %}";
 const APP_SHELL = [
     OFFLINE_URL,
-    "{% static 'css/sticker.css' %}?v=20261101.3",
+    "{% static 'css/sticker.css' %}?v=20261102.1",
     "{% static 'js/app.js' %}?v=20261101.3",
     "{% static 'images/pwa-icon.svg' %}?v=20261101.3",
     "{% static 'manifest.webmanifest' %}?v=20261101.3"

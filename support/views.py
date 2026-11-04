@@ -11,8 +11,15 @@ from store.models import Notification, Product
 from .models import ChatMessage, Conversation
 
 
-def _conversation_for(request):
+def _conversation_for(request, create=True):
+    """Return the shopper's open conversation, creating one only when `create` is set.
+
+    Just opening the chat window must not create anything, otherwise the staff
+    inbox fills up with empty conversations.
+    """
     if not request.session.session_key:
+        if not create:
+            return None
         request.session.create()
 
     if request.user.is_authenticated:
@@ -21,6 +28,8 @@ def _conversation_for(request):
             status="open",
         ).first()
         if not conversation:
+            if not create:
+                return None
             conversation = Conversation.objects.create(
                 user=request.user,
                 session_key=request.session.session_key,
@@ -34,7 +43,7 @@ def _conversation_for(request):
         session_key=request.session.session_key,
         status="open",
     ).first()
-    if conversation:
+    if conversation or not create:
         return conversation
     return Conversation.objects.create(session_key=request.session.session_key)
 
@@ -87,7 +96,9 @@ def _serialize_messages(conversation):
 @require_http_methods(["GET", "POST"])
 @ensure_csrf_cookie
 def chat_api(request):
-    conversation = _conversation_for(request)
+    conversation = _conversation_for(request, create=request.method == "POST")
+    if conversation is None:
+        return JsonResponse({"conversation_id": None, "status": "open", "messages": []})
 
     if request.method == "POST":
         body = request.POST.get("message", "").strip()

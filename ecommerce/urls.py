@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from .views import health_check, offline, service_worker
@@ -18,3 +19,8 @@ urlpatterns = [
     path("support/", include("support.urls")),
     path("accounts/", include("django.contrib.auth.urls")),
 ]
+
+if settings.GOOGLE_LOGIN_ENABLED:
+    # After Django's auth URLs so the existing login/logout pages keep priority;
+    # allauth supplies the Google OAuth routes (accounts/google/login/...).
+    urlpatterns.append(path("accounts/", include("allauth.urls")))

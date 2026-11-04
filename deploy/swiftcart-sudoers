@@ -1,1 +1,0 @@
-swiftcart ALL=(root) NOPASSWD: /usr/bin/systemctl restart swiftcart, /usr/bin/systemctl reload nginx

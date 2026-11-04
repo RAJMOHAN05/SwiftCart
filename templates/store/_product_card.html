@@ -1,6 +1,7 @@
+{% load store_extras %}
 <article class="sk-product">
  <div class="sk-product-media">
-  <a href="{{ product.get_absolute_url }}" aria-label="View {{ product.name }}">{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" decoding="async">{% else %}<span class="sk-product-fallback" aria-hidden="true">{{ product.category.icon }}</span>{% endif %}</a>
+  <a href="{{ product.get_absolute_url }}" aria-label="View {{ product.name }}">{% if product.image_url %}<img src="{{ product.image_url|img_width:500 }}" srcset="{{ product.image_url|img_width:300 }} 300w, {{ product.image_url|img_width:500 }} 500w, {{ product.image_url|img_width:800 }} 800w" sizes="(max-width: 767px) 36vw, 230px" alt="{{ product.name }}" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">{% else %}<span class="sk-product-fallback" aria-hidden="true">{{ product.category.icon }}</span>{% endif %}</a>
   {% if product.discount_percentage %}<span class="sk-product-off">−{{ product.discount_percentage }}%</span>{% endif %}
   {% if product.badge %}<span class="sk-product-badge">{{ product.badge }}</span>{% endif %}
   {% if user.is_authenticated %}
@@ -22,7 +23,7 @@
    {% if product.in_stock %}
    <form method="post" action="{% url 'cart:cart_add' product.id %}" class="js-cart-form">
     {% csrf_token %}<input type="hidden" name="quantity" value="1"><input type="hidden" name="override" value="">
-    <button class="sk-btn sk-btn--accent sk-btn--sm sk-btn--block" type="submit" aria-label="Add {{ product.name }} to cart"><i class="bi bi-bag-plus"></i> Add to cart</button>
+    <button class="sk-btn sk-btn--accent sk-btn--sm sk-btn--block" type="submit" aria-label="Add to cart: {{ product.name }}"><i class="bi bi-bag-plus"></i> Add to cart</button>
    </form>
    {% else %}
    <a class="sk-btn sk-btn--sm sk-btn--block" href="{{ product.get_absolute_url }}">View details</a>

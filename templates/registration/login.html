@@ -11,6 +11,7 @@
         <h2>Log in</h2>
         <p>Use your SwiftCart account details.</p>
         <form method="post">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" type="submit">Log in</button></form>
+        {% include "accounts/_google_login.html" %}
         <span class="sk-auth-foot"><a href="{% url 'password_reset' %}">Forgot password?</a></span>
         <span class="sk-auth-foot" style="margin-top: 6px">New here? <a href="{% url 'accounts:register' %}">Create an account</a></span>
     </div>

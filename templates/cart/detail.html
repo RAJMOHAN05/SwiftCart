@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load store_extras %}
 {% block title %}Your Cart | SwiftCart{% endblock %}
 {% block content %}
 <section class="sk-page-head">
@@ -15,7 +16,7 @@
     <div class="sk-cart-list">
         {% for item in cart %}
         <div class="sk-card sk-cart-row">
-            <a class="sk-thumb" href="{{ item.product.get_absolute_url }}">{% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">{% else %}<span aria-hidden="true">{{ item.product.category.icon }}</span>{% endif %}</a>
+            <a class="sk-thumb" href="{{ item.product.get_absolute_url }}">{% if item.product.image_url %}<img src="{{ item.product.image_url|img_width:200 }}" alt="{{ item.product.name }}">{% else %}<span aria-hidden="true">{{ item.product.category.icon }}</span>{% endif %}</a>
             <div>
                 <span class="sk-meta">{{ item.product.category.name }}</span>
                 <h2><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h2>

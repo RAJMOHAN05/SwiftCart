@@ -17,8 +17,8 @@ Last full verification: **31 July 2026 — final four-fix release v6**
 | Order tracking | Tracking ID, ETA and persisted status events | Timeline and status-event tests passed |
 | Live support chat | Guest/customer chat, assistant and staff inbox | Customer message/reply and staff inbox checks passed |
 | Notifications | Unread API, polling, order and agent-reply alerts | Notification creation/API check passed |
-| AWS deployment | EC2, PostgreSQL, Gunicorn, systemd and Nginx files | Shell/config and Django deployment checks passed |
-| GitHub Actions | PostgreSQL CI, tests, static/Docker build and EC2 CD | Workflow files and deployment scripts included |
+| Cloud deployment | Supabase PostgreSQL, Render, Gunicorn and WhiteNoise | `render.yaml` and `build.sh` included |
+| GitHub Actions | PostgreSQL CI, tests and static build | Workflow file included |
 | PWA | Manifest, icons, root service worker, offline view and installer | v6 cache refresh and live HTTP endpoint checks passed |
 | Dark mode | Theme-aware hero, filter controls, forms, cards and review states | Dark catalogue asset and contrast-marker audit passed |
 
@@ -52,5 +52,5 @@ python manage.py test
 python manage.py collectstatic --noinput
 ```
 
-The AWS server itself and real SMTP delivery require the owner's EC2, domain,
-PostgreSQL and email credentials. Those secrets are intentionally not included.
+The live site and real SMTP delivery require the owner's Supabase, Render and
+email credentials. Those secrets are intentionally not included.

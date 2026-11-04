@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load store_extras %}
 {% block title %}My Account | SwiftCart{% endblock %}
 {% block content %}
 <section class="sk-page-head">
@@ -18,9 +19,9 @@
 <section class="sk-section" style="padding-top: 24px">
 <div class="sk-container">
     <div class="sk-stats3">
-        <a class="sk-stat" href="{% url 'orders:order_history' %}" style="text-decoration: none"><span>Orders placed</span><strong>{{ user.orders.count }}</strong></a>
-        <a class="sk-stat" href="{% url 'store:wishlist' %}" style="text-decoration: none"><span>Saved products</span><strong>{{ user.wishlist_items.count }}</strong></a>
-        <div class="sk-stat"><span>Reviews shared</span><strong>{{ user.reviews.count }}</strong></div>
+        <a class="sk-stat" href="{% url 'orders:order_history' %}" style="text-decoration: none"><i class="bi bi-bag-check" aria-hidden="true"></i><span>Orders placed</span><strong>{{ user.orders.count }}</strong><small>View orders <i class="bi bi-arrow-right" aria-hidden="true"></i></small></a>
+        <a class="sk-stat" href="{% url 'store:wishlist' %}" style="text-decoration: none"><i class="bi bi-heart" aria-hidden="true"></i><span>Saved products</span><strong>{{ user.wishlist_items.count }}</strong><small>Open wishlist <i class="bi bi-arrow-right" aria-hidden="true"></i></small></a>
+        <div class="sk-stat"><i class="bi bi-star" aria-hidden="true"></i><span>Reviews shared</span><strong>{{ user.reviews.count }}</strong><small>Thanks for helping shoppers</small></div>
     </div>
 
     <div class="sk-two-col">
@@ -41,7 +42,7 @@
             <div class="sk-panel-head"><h2>Wishlist</h2><a class="sk-link" href="{% url 'store:wishlist' %}">View all</a></div>
             {% for item in wishlist_items %}
             <a class="sk-list-row" href="{{ item.product.get_absolute_url }}">
-                <span class="sk-thumb">{% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="">{% else %}<span aria-hidden="true">{{ item.product.category.icon }}</span>{% endif %}</span>
+                <span class="sk-thumb">{% if item.product.image_url %}<img src="{{ item.product.image_url|img_width:200 }}" alt="">{% else %}<span aria-hidden="true">{{ item.product.category.icon }}</span>{% endif %}</span>
                 <span><strong>{{ item.product.name }}</strong><small>{{ item.product.category.name }}</small></span>
                 <strong>₹{{ item.product.price|floatformat:"-2g" }}</strong>
                 <i class="bi bi-arrow-up-right" aria-hidden="true"></i>

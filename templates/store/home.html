@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load store_extras %}
 {% block title %}SwiftCart: Shop loud. Save big.{% endblock %}
+{% block og_image %}{% with hero=featured_products.0 %}{% if hero.image_url %}<meta property="og:image" content="{{ hero.image_url|img_width:1200 }}">{% endif %}{% endwith %}{% endblock %}
 {% block content %}
 <section class="sk-hero">
     <div class="sk-container">
@@ -19,7 +21,7 @@
             {% for product in featured_products|slice:":3" %}
             <a class="sk-polaroid sk-polaroid--{{ forloop.counter }}" href="{{ product.get_absolute_url }}">
                 <span class="sk-polaroid-media">
-                    {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>{% endif %}
+                    {% if product.image_url %}<img src="{{ product.image_url|img_width:440 }}" alt="{{ product.name }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>{% endif %}
                     {% if product.discount_percentage %}<span class="sk-polaroid-off">−{{ product.discount_percentage }}%</span>{% endif %}
                 </span>
                 <span class="sk-polaroid-cat">{{ product.category.name }}</span>
@@ -40,27 +42,29 @@
     </div>
 </section>
 
+<div class="sk-ticker-wrap">
 <div class="sk-ticker">
-    <div class="sk-container">
-        <span>Free delivery above ₹999</span><b aria-hidden="true">✱</b>
-        <span>Code RAJ10 = 10% off</span><b aria-hidden="true">✱</b>
-        <span>Cash on Delivery &amp; UPI</span><b aria-hidden="true">✱</b>
-        <span>Easy returns</span>
+    <p class="visually-hidden">Free delivery above ₹999. Code RAJ10 gives 10% off. Cash on Delivery and UPI. Easy returns. 100% genuine brands. Live order tracking.</p>
+    <div class="sk-ticker-track" aria-hidden="true">
+        <div class="sk-ticker-group"><span><i class="bi bi-truck"></i> Free delivery above ₹999</span><b>✱</b><span><i class="bi bi-ticket-perforated"></i> Code RAJ10 = 10% off</span><b>✱</b><span><i class="bi bi-cash-coin"></i> Cash on Delivery &amp; UPI</span><b>✱</b><span><i class="bi bi-arrow-repeat"></i> Easy returns</span><b>✱</b><span><i class="bi bi-patch-check"></i> 100% genuine brands</span><b>✱</b><span><i class="bi bi-geo-alt"></i> Live order tracking</span><b>✱</b></div>
+        <div class="sk-ticker-group"><span><i class="bi bi-truck"></i> Free delivery above ₹999</span><b>✱</b><span><i class="bi bi-ticket-perforated"></i> Code RAJ10 = 10% off</span><b>✱</b><span><i class="bi bi-cash-coin"></i> Cash on Delivery &amp; UPI</span><b>✱</b><span><i class="bi bi-arrow-repeat"></i> Easy returns</span><b>✱</b><span><i class="bi bi-patch-check"></i> 100% genuine brands</span><b>✱</b><span><i class="bi bi-geo-alt"></i> Live order tracking</span><b>✱</b></div>
     </div>
+</div>
 </div>
 
 <section class="sk-section">
     <div class="sk-container">
         <div class="sk-section-head">
-            <h2 class="sk-h2">Pick a vibe</h2>
+            <h2 class="sk-h2">Pick a <span class="sk-mark">vibe</span></h2>
             <a class="sk-link" href="{% url 'store:product_list' %}">All products</a>
         </div>
         <div class="sk-vibes">
             {% for category in categories %}
             <a class="sk-vibe" href="{{ category.get_absolute_url }}">
-                {% if category.cover_image %}<img src="{{ category.cover_image }}" alt="" loading="lazy">{% else %}<span class="sk-vibe-icon" aria-hidden="true">{{ category.icon }}</span>{% endif %}
+                {% if category.cover_image %}<img src="{{ category.cover_image|img_width:300 }}" alt="" loading="lazy">{% else %}<span class="sk-vibe-icon" aria-hidden="true">{{ category.icon }}</span>{% endif %}
                 <span>{{ category.name }}</span>
                 <small>{% if category.product_count %}{{ category.product_count }} product{{ category.product_count|pluralize }}{% else %}Coming soon{% endif %}</small>
+                <i class="bi bi-arrow-right sk-vibe-go" aria-hidden="true"></i>
             </a>
             {% endfor %}
         </div>
@@ -73,7 +77,7 @@
         <div class="sk-deal">
             {% if deal_product %}
             <a class="sk-deal-media" href="{{ deal_product.get_absolute_url }}">
-                {% if deal_product.image_url %}<img src="{{ deal_product.image_url }}" alt="{{ deal_product.name }}" loading="lazy">{% endif %}
+                {% if deal_product.image_url %}<img src="{{ deal_product.image_url|img_width:600 }}" alt="{{ deal_product.name }}" loading="lazy">{% endif %}
             </a>
             {% endif %}
             <div class="sk-deal-copy">
@@ -108,7 +112,7 @@
 <section class="sk-section" id="featured">
     <div class="sk-container">
         <div class="sk-section-head">
-            <div><h2 class="sk-h2">Flying off the shelves</h2><p>Customer favourites, picked for quality and value.</p></div>
+            <div><h2 class="sk-h2">Flying off <span class="sk-mark sk-mark--pink">the shelves</span></h2><p>Customer favourites, picked for quality and value.</p></div>
             <a class="sk-link" href="{% url 'store:product_list' %}">See all</a>
         </div>
         <div class="sk-grid">
@@ -122,7 +126,7 @@
 <section class="sk-section">
     <div class="sk-container">
         <div class="sk-section-head">
-            <div><h2 class="sk-h2">Picked for you</h2><p>Based on your browsing, wishlist, orders and what’s popular.</p></div>
+            <div><h2 class="sk-h2">Picked for <span class="sk-mark sk-mark--sky">you</span></h2><p>Based on your browsing, wishlist, orders and what’s popular.</p></div>
         </div>
         <div class="sk-grid">{% for product in recommended_products %}<div>{% include "store/_product_card.html" with product=product %}</div>{% endfor %}</div>
     </div>
@@ -146,10 +150,24 @@
 <section class="sk-section">
     <div class="sk-container">
         <div class="sk-section-head">
-            <div><h2 class="sk-h2">New in store</h2><p>Fresh arrivals ready to become your new favourites.</p></div>
+            <div><h2 class="sk-h2"><span class="sk-mark sk-mark--peach">New</span> in store</h2><p>Fresh arrivals ready to become your new favourites.</p></div>
         </div>
         <div class="sk-grid">{% for product in new_products %}<div>{% include "store/_product_card.html" %}</div>{% endfor %}</div>
     </div>
 </section>
 {% endif %}
+
+<section class="sk-section">
+    <div class="sk-container">
+        <div class="sk-section-head">
+            <div><h2 class="sk-h2">Why shop <span class="sk-mark">SwiftCart</span></h2><p>Everything you need for a worry-free order.</p></div>
+        </div>
+        <div class="sk-why">
+            <div class="sk-why-card"><i class="bi bi-truck"></i><strong>Free delivery</strong><p>On every order above ₹999, straight to your door.</p></div>
+            <div class="sk-why-card"><i class="bi bi-arrow-repeat"></i><strong>Easy returns</strong><p>Unused products in original packaging come back hassle-free.</p></div>
+            <div class="sk-why-card"><i class="bi bi-shield-check"></i><strong>Secure checkout</strong><p>Pay by UPI or Cash on Delivery, whichever you prefer.</p></div>
+            <div class="sk-why-card"><i class="bi bi-chat-heart"></i><strong>Real humans</strong><p>Stuck on something? Chat with our support team from any page.</p></div>
+        </div>
+    </div>
+</section>
 {% endblock %}

@@ -98,9 +98,10 @@
         </aside>
 
         <div>
+            <h2 class="visually-hidden">Products</h2>
             <div class="sk-grid">
                 {% for product in products %}
-                <div>{% include "store/_product_card.html" %}</div>
+                <div>{% include "store/_product_card.html" with eager=forloop.first %}</div>
                 {% empty %}
                 <div class="sk-empty">
                     <i class="bi bi-search"></i>
