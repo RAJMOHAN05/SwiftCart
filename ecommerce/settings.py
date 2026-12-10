@@ -149,6 +149,7 @@ SOCIALACCOUNT_EMAIL_REQUIRED = True
 # SwiftCart account logs into that account instead of asking to sign up again.
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+SOCIALACCOUNT_ADAPTER = "accounts.adapters.SocialAccountAdapter"
 ACCOUNT_EMAIL_VERIFICATION = "none"
 
 CART_SESSION_ID = "cart"

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Google login failed | SwiftCart{% endblock %}
+{% block content %}
+<section class="sk-container sk-auth">
+    <div class="sk-auth-copy">
+        <span class="sk-sticker">Oops</span>
+        <h1 class="sk-h1">Google login<br><em style="font-style: normal; color: var(--sk-accent)">didn't work.</em></h1>
+        <p>This usually happens when the login page was refreshed, opened with the back button, or left open too long. Starting again fixes it.</p>
+    </div>
+    <div class="sk-card sk-auth-card">
+        <h2>Try again</h2>
+        <p>Start a fresh login from the SwiftCart login page.</p>
+        <a class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" style="box-sizing: border-box" href="{% url 'login' %}">Back to login</a>
+        {% if show_auth_debug and auth_error %}
+        <p class="sk-auth-foot" style="text-align: left; font-family: monospace; font-size: .8125rem">
+            Debug: error = {{ auth_error.code|default:"unknown" }}{% if auth_error.exception %}<br>{{ auth_error.exception }}{% endif %}
+        </p>
+        {% endif %}
+        <span class="sk-auth-foot">No Google account? <a href="{% url 'accounts:register' %}">Create a SwiftCart account</a></span>
+    </div>
+</section>
+{% endblock %}
