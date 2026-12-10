@@ -159,15 +159,11 @@ Supabase hosts the PostgreSQL database and Render runs the Django app.
    repository. Render reads `render.yaml` and asks for `DATABASE_URL`, plus the
    optional Google login credentials. Each deploy runs `build.sh`, which applies
    migrations.
-3. Load data and create an admin from your computer, with `DATABASE_URL` set to
-   the same string (the free plan has no server shell):
-
-```bash
-export DATABASE_URL='postgresql://...'
-python manage.py seed_store
-python manage.py createsuperuser
-```
-
+3. In Render's **Environment** tab, add `DJANGO_SUPERUSER_EMAIL` and
+   `DJANGO_SUPERUSER_PASSWORD`. On deploy, `build.sh` runs
+   `prepare_live_site`, which loads the demo store when the database is empty
+   and creates that admin once. Nothing needs to run on your computer, and later
+   deploys never overwrite products you edit in the admin.
 4. For Google login, add
    `https://YOUR-SITE.onrender.com/accounts/google/login/callback/` as an
    authorized redirect URI.

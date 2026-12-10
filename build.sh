@@ -7,3 +7,5 @@ set -Eeuo pipefail
 pip install -r requirements.txt
 python manage.py collectstatic --noinput
 python manage.py migrate --noinput
+# Demo products on first deploy, plus the admin from DJANGO_SUPERUSER_* env vars.
+python manage.py prepare_live_site
