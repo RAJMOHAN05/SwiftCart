@@ -185,3 +185,19 @@ class InputRuleTests(TestCase):
         self.assertIn('data-digits="10"', html)
         self.assertIn('data-digits="6"', html)
         self.assertIn('inputmode="numeric"', html)
+
+
+class GoogleLoginErrorPageTests(TestCase):
+    def test_failed_google_login_shows_swiftcart_page(self):
+        from allauth.socialaccount.helpers import render_authentication_error
+        from django.test import RequestFactory
+        from django.contrib.auth.models import AnonymousUser
+        from django.contrib.sessions.middleware import SessionMiddleware
+
+        request = RequestFactory().get("/accounts/google/login/callback/", HTTP_HOST="127.0.0.1")
+        request.user = AnonymousUser()
+        SessionMiddleware(lambda r: None).process_request(request)
+        response = render_authentication_error(request, "google", error="unknown")
+        self.assertEqual(response.status_code, 401)
+        self.assertContains(response, "Google login", status_code=401)
+        self.assertContains(response, "Back to login", status_code=401)
