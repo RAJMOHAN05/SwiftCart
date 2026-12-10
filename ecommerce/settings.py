@@ -124,7 +124,8 @@ LOGOUT_REDIRECT_URL = "store:home"
 LOGIN_URL = "login"
 
 AUTHENTICATION_BACKENDS = [
-    "django.contrib.auth.backends.ModelBackend",
+    # Email + password (old usernames still work too).
+    "accounts.backends.EmailBackend",
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
@@ -151,6 +152,9 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 SOCIALACCOUNT_ADAPTER = "accounts.adapters.SocialAccountAdapter"
 ACCOUNT_EMAIL_VERIFICATION = "none"
+
+# Password reset links stay valid for 2 hours.
+PASSWORD_RESET_TIMEOUT = 2 * 60 * 60
 
 CART_SESSION_ID = "cart"
 CART_COUPON_ID = "coupon_id"
@@ -181,6 +185,8 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 # Emails are sent during the request, so an unreachable SMTP server must not hang checkout.
 EMAIL_TIMEOUT = 10
+# Brevo HTTPS email API (EMAIL_BACKEND=accounts.email_backends.BrevoEmailBackend).
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
 SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "support@swiftcart.local")
 SITE_URL = os.getenv("SITE_URL") or os.getenv("RENDER_EXTERNAL_URL", "http://127.0.0.1:8000")
 UPI_ID = os.getenv("UPI_ID", "mohan.403@superyes")

@@ -111,10 +111,10 @@
             {% if user.is_authenticated %}
             <div class="dropdown">
                 <button class="sk-nav-pill sk-nav-pill--ghost" data-bs-toggle="dropdown" aria-expanded="false" type="button" aria-label="Account menu">
-                    <span class="sk-avatar">{{ user.username|first|upper }}</span><span class="sk-nav-pill--text">Me <i class="bi bi-chevron-down sk-caret" aria-hidden="true"></i></span>
+                    <span class="sk-avatar">{{ user.first_name|default:user.username|first|upper }}</span><span class="sk-nav-pill--text">Me <i class="bi bi-chevron-down sk-caret" aria-hidden="true"></i></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li class="sk-menu-head"><strong>{{ user.username }}</strong><small>{{ user.email|default:"SwiftCart customer" }}</small></li>
+                    <li class="sk-menu-head"><strong>{{ user.first_name|default:user.username }}</strong><small>{{ user.email|default:"SwiftCart customer" }}</small></li>
                     <li><a class="dropdown-item" href="{% url 'accounts:dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>
                     <li><a class="dropdown-item" href="{% url 'orders:order_history' %}"><i class="bi bi-box-seam"></i> My orders</a></li>
                     <li><a class="dropdown-item" href="{% url 'store:wishlist' %}"><i class="bi bi-heart"></i> Wishlist</a></li>

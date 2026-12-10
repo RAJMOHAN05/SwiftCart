@@ -6,10 +6,11 @@
     <div class="sk-container sk-hello">
         <div>
             <span class="sk-kicker">My SwiftCart</span>
-            <h1 class="sk-h2" style="margin-top: 6px">Hey, {{ user.username }}!</h1>
+            <h1 class="sk-h2" style="margin-top: 6px">Hey, {{ user.first_name|default:"there" }}!</h1>
             <p class="sk-muted" style="margin: 8px 0 0">{{ user.email|default:"Your orders, saved products and reviews in one place." }}</p>
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            {% if user.has_usable_password %}<a class="sk-btn" href="{% url 'password_change' %}"><i class="bi bi-key"></i> Change password</a>{% elif user.email %}<a class="sk-btn" href="{% url 'password_reset' %}"><i class="bi bi-key"></i> Set password</a>{% endif %}
             <a class="sk-btn" href="{% url 'accounts:addresses' %}"><i class="bi bi-geo-alt"></i> Saved addresses ({{ user.addresses.count }})</a>
             <a class="sk-btn sk-btn--accent" href="{% url 'store:product_list' %}">Continue shopping <i class="bi bi-arrow-right"></i></a>
         </div>

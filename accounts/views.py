@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, DecimalField, F, Sum
 from django.db.models.functions import TruncDate
@@ -18,6 +19,8 @@ from store.models import Product
 from .forms import AddressForm, RegisterForm
 from .models import Address
 
+AUTH_BACKEND = "accounts.backends.EmailBackend"
+
 
 def register(request):
     if request.user.is_authenticated:
@@ -26,9 +29,10 @@ def register(request):
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Account created successfully. Please log in.")
-            return redirect("login")
+            user = form.save()
+            login(request, user, backend=AUTH_BACKEND)
+            messages.success(request, "Welcome to SwiftCart! Your account is ready.")
+            return redirect("accounts:dashboard")
     else:
         form = RegisterForm()
     return render(request, "accounts/register.html", {"form": form})

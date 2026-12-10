@@ -51,3 +51,4 @@ class Address(models.Model):
             "city": self.city,
             "postal_code": self.postal_code,
         }
+

@@ -6,10 +6,6 @@ phone_validator = RegexValidator(
     "Enter a 10-digit mobile number using numbers only, e.g. 9876543210.",
 )
 pin_validator = RegexValidator(r"^[1-9][0-9]{5}$", "Enter a 6-digit PIN code using numbers only.")
-gmail_validator = RegexValidator(
-    r"(?i)^[a-z0-9._%+-]+@gmail\.com$",
-    "Enter a Gmail address ending in @gmail.com.",
-)
 name_validator = RegexValidator(
     r"^[A-Za-z][A-Za-z .'-]*$",
     "Use letters and spaces only.",
@@ -27,8 +23,10 @@ PIN_ATTRS = {
     "placeholder": "700001", "autocomplete": "postal-code", "data-digits": "6",
     "title": "6-digit PIN code, numbers only",
 }
-GMAIL_ATTRS = {
-    "placeholder": "you@gmail.com", "autocomplete": "email",
-    "pattern": "[A-Za-z0-9._%+\\-]+@[Gg][Mm][Aa][Ii][Ll]\\.[Cc][Oo][Mm]",
-    "title": "Gmail address ending in @gmail.com",
+# Any valid email is accepted (Gmail, Outlook, Yahoo, work addresses, ...).
+# The browser's type="email" check and Django's EmailField do the validation.
+EMAIL_ATTRS = {
+    "placeholder": "you@example.com", "autocomplete": "email",
+    "title": "Enter a valid email address",
 }
+NAME_ATTRS = {"placeholder": "Your name", "autocomplete": "name"}

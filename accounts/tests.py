@@ -164,21 +164,35 @@ class InputRuleTests(TestCase):
         self.assertIn("full_name", errors)
         self.assertIn("city", errors)
 
-    def test_checkout_requires_gmail_and_lowercases_it(self):
+    def test_checkout_accepts_any_valid_email_and_lowercases_it(self):
         data = {"full_name": "Raj Mohan", "phone": "9876543210", "address": "1 Test Street",
                 "city": "Kolkata", "postal_code": "700001", "payment_method": "cod"}
-        self.assertIn("email", OrderCreateForm({**data, "email": "raj@yahoo.com"}).errors)
-        form = OrderCreateForm({**data, "email": "Raj@Gmail.com"})
-        self.assertTrue(form.is_valid(), form.errors)
-        self.assertEqual(form.cleaned_data["email"], "raj@gmail.com")
+        for email in ["Raj@Gmail.com", "raj@yahoo.com", "Raj@Outlook.com", "raj@hotmail.co.in",
+                      "raj.mohan@company.com", "raj+orders@mail.example.org"]:
+            with self.subTest(email=email):
+                form = OrderCreateForm({**data, "email": email})
+                self.assertTrue(form.is_valid(), form.errors)
+                self.assertEqual(form.cleaned_data["email"], email.lower())
+        for email in ["", "raj", "raj@", "@gmail.com", "raj@gmail", "raj @gmail.com"]:
+            with self.subTest(email=email):
+                self.assertIn("email", OrderCreateForm({**data, "email": email}).errors)
 
-    def test_register_requires_unique_gmail(self):
-        data = {"username": "newbie", "password1": "Strong-Pass-123", "password2": "Strong-Pass-123"}
+    def test_register_accepts_any_valid_unique_email(self):
+        data = {"full_name": "Newbie Shopper", "password1": "Strong-Pass-123", "password2": "Strong-Pass-123"}
         self.assertIn("email", RegisterForm({**data, "email": ""}).errors)
-        self.assertIn("email", RegisterForm({**data, "email": "newbie@outlook.com"}).errors)
-        User.objects.create_user("taken", email="taken@gmail.com", password="x")
-        self.assertIn("email", RegisterForm({**data, "email": "Taken@gmail.com"}).errors)
-        self.assertTrue(RegisterForm({**data, "email": "newbie@gmail.com"}).is_valid())
+        self.assertIn("email", RegisterForm({**data, "email": "not-an-email"}).errors)
+        for email in ["newbie@gmail.com", "newbie@outlook.com", "newbie@yahoo.com", "newbie@company.com"]:
+            with self.subTest(email=email):
+                self.assertTrue(RegisterForm({**data, "email": email}).is_valid())
+        User.objects.create_user("taken", email="taken@outlook.com", password="x")
+        self.assertIn("email", RegisterForm({**data, "email": "Taken@Outlook.com"}).errors)
+
+    def test_email_fields_do_not_restrict_to_gmail(self):
+        for html in [str(RegisterForm()["email"]), str(OrderCreateForm()["email"])]:
+            with self.subTest(html=html):
+                self.assertIn('type="email"', html)
+                self.assertNotIn("gmail", html.lower())
+                self.assertNotIn("pattern=", html)
 
     def test_fields_carry_browser_hints(self):
         html = str(AddressForm()["phone"]) + str(AddressForm()["postal_code"])
