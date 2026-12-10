@@ -1,9 +1,11 @@
 """Phone number helpers and the one-time-password (OTP) flow for mobile login.
 
-Two providers are supported:
+Three providers are supported:
 
-* ``firebase`` (production): Firebase Phone Auth sends the SMS and checks the code in the
-  browser, then the browser posts a Firebase ID token that the server verifies here.
+* ``textbee`` (free): the server makes the code and textbee.dev sends it as a normal SMS
+  from your own Android phone's SIM. No card, no DLT; free plan = 50 SMS/day, 300/month.
+* ``firebase``: Firebase Phone Auth sends the SMS and checks the code in the browser, then
+  the browser posts a Firebase ID token that the server verifies here (needs Blaze billing).
 * ``console`` (local development): the server makes the code itself and prints it in the
   terminal that runs ``manage.py runserver``, so phone login works with no account at all.
 """
@@ -53,7 +55,47 @@ def provider():
     return settings.PHONE_OTP_PROVIDER
 
 
-# --- console provider: server-made codes ------------------------------------------------
+# --- console / textbee providers: server-made codes ---------------------------------------
+
+SERVER_PROVIDERS = {"console", "textbee"}
+TEXTBEE_URL = "https://api.textbee.dev/api/v1/gateway/send-sms"
+
+
+class SmsSendError(Exception):
+    pass
+
+
+def uses_server_codes():
+    return provider() in SERVER_PROVIDERS
+
+
+def _send_textbee(phone, code):
+    import requests
+
+    body = {
+        "recipients": [e164(phone)],
+        "message": f"{code} is your SwiftCart login code. It expires in 5 minutes. Do not share it with anyone.",
+    }
+    if settings.TEXTBEE_DEVICE_ID:
+        body["deviceId"] = settings.TEXTBEE_DEVICE_ID
+    try:
+        response = requests.post(
+            TEXTBEE_URL, json=body, headers={"x-api-key": settings.TEXTBEE_API_KEY}, timeout=15
+        )
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        detail = getattr(getattr(exc, "response", None), "text", "")
+        logger.warning("textbee SMS failed: %r %s", exc, detail[:300])
+        raise SmsSendError("We couldn't send the SMS right now. Please try again in a minute.") from exc
+
+
+def _bump(key, limit, ttl):
+    """Count one use of ``key``; return False when ``limit`` is already reached."""
+    count = cache.get(key, 0)
+    if count >= limit:
+        return False
+    cache.set(key, count + 1, ttl)
+    return True
 
 def _hash(phone, code):
     return salted_hmac("swiftcart.phone-otp", f"{phone}:{code}").hexdigest()
@@ -63,8 +105,13 @@ def _send_count_key(phone):
     return f"phone-otp-sends:{phone}"
 
 
-def start_console_otp(request, phone):
-    """Create a code for ``phone``, keep its hash in the session and print it.
+def client_ip(request):
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    return (forwarded.split(",")[0].strip() if forwarded else "") or request.META.get("REMOTE_ADDR", "")
+
+
+def start_server_otp(request, phone):
+    """Create a code for ``phone``, keep its hash in the session and send (or print) it.
 
     Returns ``(ok, message)``. ``ok`` is False when the user must wait before another code.
     """
@@ -74,21 +121,34 @@ def start_console_otp(request, phone):
         wait = int(OTP_RESEND_SECONDS - (now - pending["sent_at"])) + 1
         return False, f"Please wait {wait} seconds before asking for a new code."
 
-    sends = cache.get(_send_count_key(phone), 0)
-    if sends >= OTP_MAX_SENDS_PER_HOUR:
+    if cache.get(_send_count_key(phone), 0) >= OTP_MAX_SENDS_PER_HOUR:
         return False, "Too many codes were sent to this number. Please try again in an hour."
-    cache.set(_send_count_key(phone), sends + 1, 60 * 60)
+    if not _bump(f"phone-otp-ip:{client_ip(request)}", settings.PHONE_OTP_MAX_PER_IP_HOUR, 60 * 60):
+        return False, "Too many codes were requested from your network. Please try again in an hour."
+    if not _bump(f"phone-otp-day:{time.strftime('%Y-%m-%d')}", settings.PHONE_OTP_DAILY_LIMIT, 24 * 60 * 60):
+        return False, "Mobile login has reached today's SMS limit. Please log in with email for now."
+    _bump(_send_count_key(phone), OTP_MAX_SENDS_PER_HOUR, 60 * 60)
 
     code = f"{secrets.randbelow(10 ** OTP_LENGTH):0{OTP_LENGTH}d}"
+    if provider() == "textbee":
+        try:
+            _send_textbee(phone, code)
+        except SmsSendError as exc:
+            return False, str(exc)
     request.session[SESSION_KEY] = {
         "phone": phone,
         "hash": _hash(phone, code),
         "sent_at": now,
         "attempts": 0,
     }
+    if provider() == "textbee":
+        return True, f"We sent a 6-digit code by SMS to +91 {phone}."
     # Local development only: PHONE_OTP_PROVIDER=console is refused when DEBUG is off.
     logger.warning("\n\n    SwiftCart OTP for %s is %s (valid 5 minutes)\n", e164(phone), code)
     return True, "We sent a 6-digit code. While testing locally, it is printed in the server terminal."
+
+
+start_console_otp = start_server_otp  # older name
 
 
 def pending_phone(request):

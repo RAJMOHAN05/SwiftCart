@@ -34,3 +34,7 @@ services:
         sync: false
       - key: FIREBASE_PROJECT_ID
         sync: false
+      - key: TEXTBEE_API_KEY
+        sync: false
+      - key: TEXTBEE_DEVICE_ID
+        sync: false

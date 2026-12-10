@@ -106,8 +106,8 @@ def phone_login(request):
         return redirect("login")
 
     form = PhoneForm(request.POST or None)
-    if provider == "console" and request.method == "POST" and form.is_valid():
-        ok, note = phone_otp.start_console_otp(request, form.cleaned_data["phone"])
+    if phone_otp.uses_server_codes() and request.method == "POST" and form.is_valid():
+        ok, note = phone_otp.start_server_otp(request, form.cleaned_data["phone"])
         if ok:
             messages.info(request, note)
             url = reverse("accounts:phone_verify")
@@ -128,8 +128,8 @@ def phone_login(request):
 
 
 def phone_verify(request):
-    """Step 2 for the console provider: check the code the user typed."""
-    if phone_otp.provider() != "console":
+    """Step 2 for server-made codes (textbee or console): check the code the user typed."""
+    if not phone_otp.uses_server_codes():
         return redirect("accounts:phone_login")
     phone = phone_otp.pending_phone(request)
     if not phone:

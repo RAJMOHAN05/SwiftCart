@@ -290,3 +290,54 @@ class BrevoBackendTests(TestCase):
     def test_missing_key_logs_instead_of_crashing(self):
         with self.assertLogs("accounts.email_backends", "ERROR"):
             self.assertEqual(mail.send_mail("Hi", "x", "a@example.com", ["b@example.com"]), 0)
+
+
+@override_settings(PHONE_OTP_PROVIDER="textbee", TEXTBEE_API_KEY="tb-key", TEXTBEE_DEVICE_ID="dev1",
+                   PHONE_OTP_DAILY_LIMIT=45, PHONE_OTP_MAX_PER_IP_HOUR=10)
+class TextbeeOtpTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    @mock.patch("requests.post")
+    def test_sends_sms_and_logs_in_with_that_code(self, post):
+        post.return_value.raise_for_status.return_value = None
+        response = self.client.post(reverse("accounts:phone_login"), {"phone": "7779997014"})
+        self.assertRedirects(response, reverse("accounts:phone_verify"))
+        kwargs = post.call_args.kwargs
+        self.assertEqual(post.call_args.args[0], "https://api.textbee.dev/api/v1/gateway/send-sms")
+        self.assertEqual(kwargs["headers"], {"x-api-key": "tb-key"})
+        self.assertEqual(kwargs["json"]["recipients"], ["+917779997014"])
+        self.assertEqual(kwargs["json"]["deviceId"], "dev1")
+        code = re.search(r"^(\d{6}) is your SwiftCart login code", kwargs["json"]["message"]).group(1)
+        response = self.client.post(reverse("accounts:phone_verify"), {"code": code})
+        self.assertRedirects(response, reverse("accounts:dashboard"), fetch_redirect_response=False)
+        self.assertTrue(Profile.objects.filter(phone="7779997014").exists())
+
+    @mock.patch("requests.post")
+    def test_send_failure_shows_message_and_no_code_is_kept(self, post):
+        import requests
+        post.side_effect = requests.ConnectionError("down")
+        with self.assertLogs("accounts.phone", "WARNING"):
+            response = self.client.post(reverse("accounts:phone_login"), {"phone": "7779997014"})
+        self.assertContains(response, "couldn")
+        self.assertNotIn(phone_otp.SESSION_KEY, self.client.session)
+
+    @override_settings(PHONE_OTP_DAILY_LIMIT=1)
+    @mock.patch("requests.post")
+    def test_daily_cap_protects_free_quota(self, post):
+        post.return_value.raise_for_status.return_value = None
+        self.client.post(reverse("accounts:phone_login"), {"phone": "7779997014"})
+        other = self.client_class()
+        response = other.post(reverse("accounts:phone_login"), {"phone": "9123456789"})
+        self.assertContains(response, "today")
+        self.assertEqual(post.call_count, 1)
+
+    @override_settings(PHONE_OTP_MAX_PER_IP_HOUR=2)
+    @mock.patch("requests.post")
+    def test_per_ip_cap(self, post):
+        post.return_value.raise_for_status.return_value = None
+        for number in ["7779997014", "9123456789"]:
+            self.client_class().post(reverse("accounts:phone_login"), {"phone": number})
+        response = self.client_class().post(reverse("accounts:phone_login"), {"phone": "9988776655"})
+        self.assertContains(response, "your network")
+        self.assertEqual(post.call_count, 2)
