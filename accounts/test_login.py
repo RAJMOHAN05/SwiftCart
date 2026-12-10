@@ -66,6 +66,7 @@ class RegisterAndLoginTests(TestCase):
         response = self.client.post(reverse("login"), {"username": "manager", "password": "nope"})
         self.assertContains(response, "don’t match")
 
+    @override_settings(PHONE_OTP_PROVIDER="console")
     def test_login_page_labels_and_links(self):
         response = self.client.get(reverse("login"))
         self.assertContains(response, "Email or mobile number")
