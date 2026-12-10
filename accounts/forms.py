@@ -66,7 +66,17 @@ class LoginForm(AuthenticationForm):
     error_messages = {
         **AuthenticationForm.error_messages,
         "invalid_login": "That email/mobile number and password don’t match. Please try again.",
+        "invalid_phone_login": (
+            "That mobile number and password don’t match. A mobile number works with a password "
+            "only after it is verified on your account, so use “Log in with mobile OTP” instead."
+        ),
     }
+
+    def get_invalid_login_error(self):
+        # Same message whether or not the number has an account, so nothing is revealed.
+        if normalize_phone(self.cleaned_data.get("username")):
+            return forms.ValidationError(self.error_messages["invalid_phone_login"], code="invalid_login")
+        return super().get_invalid_login_error()
 
 
 class PhoneForm(forms.Form):

@@ -66,6 +66,11 @@ class RegisterAndLoginTests(TestCase):
         response = self.client.post(reverse("login"), {"username": "manager", "password": "nope"})
         self.assertContains(response, "don’t match")
 
+    def test_unknown_mobile_password_login_points_to_otp(self):
+        response = self.client.post(reverse("login"), {"username": "7779997014", "password": "whatever-123"})
+        self.assertContains(response, "only after it is verified on your account")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
     @override_settings(PHONE_OTP_PROVIDER="console")
     def test_login_page_labels_and_links(self):
         response = self.client.get(reverse("login"))
