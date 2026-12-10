@@ -162,9 +162,11 @@ FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "")
 FIREBASE_JS_VERSION = os.getenv("FIREBASE_JS_VERSION", "13.5.0")
 _firebase_ready = bool(FIREBASE_API_KEY and FIREBASE_AUTH_DOMAIN and FIREBASE_PROJECT_ID)
 # "firebase", "console" (code printed in the terminal, local testing only) or "off".
-PHONE_OTP_PROVIDER = os.getenv(
-    "PHONE_OTP_PROVIDER", "firebase" if _firebase_ready else ("console" if DEBUG else "off")
-).strip().lower()
+# An empty value (e.g. "PHONE_OTP_PROVIDER=" in .env) also means automatic.
+PHONE_OTP_PROVIDER = (
+    os.getenv("PHONE_OTP_PROVIDER", "").strip().lower()
+    or ("firebase" if _firebase_ready else ("console" if DEBUG else "off"))
+)
 if PHONE_OTP_PROVIDER == "console" and not DEBUG and "test" not in sys.argv:
     PHONE_OTP_PROVIDER = "off"  # never print login codes on the live site
 if PHONE_OTP_PROVIDER == "firebase" and not _firebase_ready:
