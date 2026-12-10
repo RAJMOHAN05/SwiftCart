@@ -1,10 +1,10 @@
 {% load static %}
 const CACHE_PREFIX = "swiftcart-";
-const CACHE_NAME = "swiftcart-phase2-v29";
+const CACHE_NAME = "swiftcart-phase2-v30";
 const OFFLINE_URL = "{% url 'offline' %}";
 const APP_SHELL = [
     OFFLINE_URL,
-    "{% static 'css/sticker.css' %}?v=20261104.5",
+    "{% static 'css/sticker.css' %}?v=20261210.1",
     "{% static 'js/app.js' %}?v=20261104.3",
     "{% static 'images/pwa-icon.svg' %}?v=20261101.3",
     "{% static 'manifest.webmanifest' %}?v=20261101.3"

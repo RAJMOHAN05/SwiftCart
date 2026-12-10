@@ -12,7 +12,7 @@
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     {% block og_image %}{% endblock %}
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#FFF3E0">
+    <meta name="theme-color" content="#F7F1E6">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <title>{% block title %}SwiftCart Premium{% endblock %}</title>
@@ -35,29 +35,29 @@
     <link rel="preconnect" href="https://images.pexels.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
     {% block extra_css %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/sticker.css' %}?v=20261104.5">
+    <link rel="stylesheet" href="{% static 'css/sticker.css' %}?v=20261210.1">
     <style>
         /* Critical loader styles prevent raw loader text when an old PWA cache exists. */
-        #pageLoader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;align-content:center;gap:18px;background:#FFF3E0;transition:opacity .3s ease,visibility .3s ease}
+        #pageLoader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;align-content:center;gap:18px;background:#F7F1E6;transition:opacity .3s ease,visibility .3s ease}
         #pageLoader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-        #pageLoader .loader-brand{display:flex;align-items:center;gap:6px;font:900 30px/1 "Rubik",system-ui,sans-serif;letter-spacing:-.02em;color:#1A1612}
+        #pageLoader .loader-brand{display:flex;align-items:baseline;font:700 40px/1 "Fraunces",Georgia,serif;letter-spacing:-.03em;color:#1B1A17}
         #pageLoader .loader-brand strong{font-weight:inherit}
-        #pageLoader .loader-brand span{padding:5px 11px 7px;border:2px solid #1A1612;border-radius:12px;background:#D8F26B;color:#1A1612;box-shadow:3px 3px 0 #1A1612;animation:criticalWiggle 1s ease-in-out infinite}
-        #pageLoader .loader-line{width:150px;height:8px;overflow:hidden;border:2px solid #1A1612;border-radius:99px;background:#FFFFFF}
-        #pageLoader .loader-line i{display:block;width:50%;height:100%;background:#C8420C;animation:criticalLoader 1s infinite ease}
+        #pageLoader .loader-brand span{font-style:italic;font-weight:400;color:#A0500E}
+        #pageLoader .loader-line{width:150px;height:3px;overflow:hidden;background:#E2D8C6}
+        #pageLoader .loader-line i{display:block;width:50%;height:100%;background:#E07A1F;animation:criticalLoader 1s infinite ease}
         @keyframes criticalLoader{from{transform:translateX(-110%)}to{transform:translateX(220%)}}
-        @keyframes criticalWiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
     </style>
     <noscript><style>#pageLoader{display:none!important}</style></noscript>
 </head>
 <body>
-<div class="page-loader" id="pageLoader" aria-hidden="true"><div class="loader-brand"><span>swift</span><strong>cart</strong></div><div class="loader-line"><i></i></div></div>
+<div class="page-loader" id="pageLoader" aria-hidden="true"><div class="loader-brand"><strong>Swift</strong><span>Cart</span></div><div class="loader-line"><i></i></div></div>
 
+<div class="sk-announce">Free delivery above ₹999 · Extra 10% off with <strong>RAJ10</strong></div>
 <header class="sk-header">
     <div class="sk-header-row sk-container">
-        <a class="sk-logo" href="{% url 'store:home' %}" aria-label="SwiftCart home"><span>swift</span>cart</a>
+        <a class="sk-logo" href="{% url 'store:home' %}" aria-label="SwiftCart home">Swift<span>Cart</span></a>
 
         <div class="sk-shop-menu">
             <a class="sk-nav-pill sk-nav-pill--ghost sk-nav-pill--text" href="{% url 'store:product_list' %}">Shop <i class="bi bi-chevron-down sk-caret" aria-hidden="true"></i></a>
@@ -162,7 +162,7 @@
     <div class="sk-container">
         <div class="sk-footer-grid">
             <div>
-                <span class="sk-logo sk-footer-logo"><span>swift</span>cart</span>
+                <span class="sk-logo sk-footer-logo">Swift<span>Cart</span></span>
                 <p>Fashion, beauty, tech and home finds at great prices. Free delivery above ₹999 and easy returns.</p>
                 <button class="sk-footer-install" type="button" data-install-app><i class="bi bi-phone"></i> Install the SwiftCart app</button>
             </div>

@@ -173,7 +173,7 @@ class StoreTests(TestCase):
         self.assertContains(response, "20261101.3")
         worker = self.client.get(reverse("service_worker"))
         self.assertEqual(worker.status_code, 200)
-        self.assertContains(worker, "swiftcart-phase2-v29")
+        self.assertContains(worker, "swiftcart-phase2-v30")
         self.assertContains(worker, "networkFirst")
 
 
@@ -383,13 +383,18 @@ class DesignSystemTests(TestCase):
         self.product = Product.objects.create(category=category, name="Speaker", slug="speaker",
                                               price=Decimal("999.00"), stock=3)
 
-    def test_site_uses_one_font_family(self):
+    def test_site_uses_editorial_type_pairing(self):
+        # One serif for headings and one sans for everything else.
         response = self.client.get(reverse("store:home"))
-        self.assertContains(response, "family=Rubik")
+        self.assertContains(response, "family=Fraunces")
+        self.assertContains(response, "family=Inter+Tight")
+        self.assertNotContains(response, "family=Rubik")
         self.assertNotContains(response, "Figtree")
         with open("static/css/sticker.css", encoding="utf-8") as stylesheet:
             css = stylesheet.read()
-        self.assertIn('--sk-font: "Rubik"', css)
+        self.assertIn('--sk-font: "Inter Tight"', css)
+        self.assertIn('--sk-serif: "Fraunces"', css)
+        self.assertNotIn("Rubik", css)
         self.assertNotIn("Figtree", css)
 
     def test_header_order_is_logo_shop_search_account(self):
