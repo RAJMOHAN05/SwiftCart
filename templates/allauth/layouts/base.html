@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% comment %}
+Puts allauth's own pages (Google sign-up, login cancelled, login error) inside the
+SwiftCart layout instead of allauth's unstyled default page.
+{% endcomment %}
+{% block title %}{% block head_title %}{% endblock head_title %} | SwiftCart{% endblock %}
+{% block extra_css %}
+<style>
+.sk-site-main > h1, .sk-site-main > p, .sk-site-main > form, .sk-site-main > ul { width: min(100% - 32px, 520px); margin-left: auto; margin-right: auto; }
+.sk-site-main > h1 { margin-top: 48px; font-size: 2rem; font-weight: 900; letter-spacing: -.03em; }
+.sk-site-main > p { color: var(--sk-muted); line-height: 1.6; }
+.sk-site-main > form { margin-bottom: 64px; }
+.sk-site-main > form input:not([type="hidden"]) { display: block; width: 100%; min-height: var(--sk-control); margin: 6px 0 14px; padding: 10px 16px; border: 2px solid var(--sk-line); border-radius: var(--sk-radius-sm); background: var(--sk-surface); font: inherit; }
+.sk-site-main > form button { min-height: var(--sk-control); padding: 10px 24px; border: 2px solid var(--sk-line); border-radius: 999px; background: var(--sk-accent); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+</style>
+{% endblock %}

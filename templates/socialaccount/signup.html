@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Finish sign up | SwiftCart{% endblock %}
+{% block content %}
+<section class="sk-container sk-auth">
+    <div class="sk-auth-copy">
+        <span class="sk-sticker">Almost there</span>
+        <h1 class="sk-h1">One last<br><em style="font-style: normal; color: var(--sk-accent)">step.</em></h1>
+        <p>You're signing in with your {{ account.get_provider.name }} account. Pick a username to finish creating your SwiftCart account.</p>
+    </div>
+    <div class="sk-card sk-auth-card">
+        <h2>Finish sign up</h2>
+        <p>Check your details and continue.</p>
+        <form method="post" action="{% url 'socialaccount_signup' %}">{% csrf_token %}{{ form.as_p }}{{ redirect_field }}<button class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" type="submit">Continue</button></form>
+        <span class="sk-auth-foot">Already registered? <a href="{% url 'login' %}">Log in</a></span>
+    </div>
+</section>
+{% endblock %}
