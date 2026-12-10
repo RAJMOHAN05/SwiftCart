@@ -4,18 +4,11 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 from django.contrib.auth.models import User
 
-from .models import Address, Profile
-from .phone import normalize_phone
+from .models import Address
 from .validators import EMAIL_ATTRS, NAME_ATTRS, PHONE_ATTRS, PIN_ATTRS, name_validator
 
-OTP_ATTRS = {
-    "inputmode": "numeric", "pattern": "[0-9]{6}", "placeholder": "6-digit code",
-    "autocomplete": "one-time-code", "data-digits": "6", "title": "6-digit code from the SMS",
-}
-
-
 def unique_username(base):
-    """Django still needs a username, so make one from the email or phone the user gave."""
+    """Django still needs a username, so make one from the email the user gave."""
     base = (base or "user")[:140]
     username = base
     while User.objects.filter(username__iexact=username).exists():
@@ -51,50 +44,21 @@ class RegisterForm(UserCreationForm):
         user.first_name = self.cleaned_data["full_name"].strip()
         if commit:
             user.save()
-            Profile.objects.get_or_create(user=user)
         return user
 
 
 class LoginForm(AuthenticationForm):
     username = forms.CharField(
-        label="Email or mobile number",
+        label="Email",
         max_length=254,
         widget=forms.TextInput(attrs={
-            "autofocus": True, "autocomplete": "username", "placeholder": "you@example.com or 9876543210",
+            "autofocus": True, "autocomplete": "email", "inputmode": "email", "placeholder": "you@example.com",
         }),
     )
     error_messages = {
         **AuthenticationForm.error_messages,
-        "invalid_login": "That email/mobile number and password don’t match. Please try again.",
-        "invalid_phone_login": (
-            "That mobile number and password don’t match. A mobile number works with a password "
-            "only after it is verified on your account, so use “Log in with mobile OTP” instead."
-        ),
+        "invalid_login": "That email and password don’t match. Please try again.",
     }
-
-    def get_invalid_login_error(self):
-        # Same message whether or not the number has an account, so nothing is revealed.
-        if normalize_phone(self.cleaned_data.get("username")):
-            return forms.ValidationError(self.error_messages["invalid_phone_login"], code="invalid_login")
-        return super().get_invalid_login_error()
-
-
-class PhoneForm(forms.Form):
-    phone = forms.CharField(
-        label="Mobile number",
-        widget=forms.TextInput(attrs={**PHONE_ATTRS, "autofocus": True}),
-        help_text="Indian mobile number (+91). We’ll send a one-time code by SMS.",
-    )
-
-    def clean_phone(self):
-        phone = normalize_phone(self.cleaned_data["phone"])
-        if not phone:
-            raise forms.ValidationError("Enter a 10-digit mobile number, e.g. 9876543210.")
-        return phone
-
-
-class OTPForm(forms.Form):
-    code = forms.CharField(label="One-time code", widget=forms.TextInput(attrs={**OTP_ATTRS, "autofocus": True}))
 
 
 class EmailPasswordResetForm(PasswordResetForm):

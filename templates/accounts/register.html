@@ -16,9 +16,7 @@
         <h2>Create account</h2>
         <p>Just your name, email and a password. No username needed.</p>
         <form method="post">{% csrf_token %}{{ form.as_p }}<button class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" type="submit">Create account</button></form>
-        {% if phone_login_enabled or google_login_enabled %}<div class="sk-auth-divider"><span>or</span></div>{% endif %}
-        {% include "accounts/_phone_login_button.html" with phone_button_label="Sign up with mobile OTP" %}
-        {% include "accounts/_google_login.html" with hide_divider=True %}
+        {% include "accounts/_google_login.html" %}
         <span class="sk-auth-foot">Already registered? <a href="{% url 'login' %}">Log in</a></span>
     </div>
 </section>

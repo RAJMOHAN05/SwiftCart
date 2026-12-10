@@ -2,11 +2,9 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 from django.db.models import Q
 
-from .phone import normalize_phone
 
-
-class EmailOrPhoneBackend(ModelBackend):
-    """Log in with an email address or a 10-digit mobile number (or an old username)."""
+class EmailBackend(ModelBackend):
+    """Log in with an email address and password (old usernames still work too)."""
 
     def authenticate(self, request, username=None, password=None, **kwargs):
         if username is None:
@@ -18,9 +16,6 @@ class EmailOrPhoneBackend(ModelBackend):
         query = Q(username__iexact=identifier)
         if "@" in identifier:
             query |= Q(email__iexact=identifier)
-        phone = normalize_phone(identifier)
-        if phone:
-            query |= Q(profile__phone=phone)
 
         candidates = list(get_user_model().objects.filter(query).distinct()[:5])
         if not candidates:

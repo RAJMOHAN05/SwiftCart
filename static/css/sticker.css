@@ -975,9 +975,6 @@ a.sk-stat:hover > i { transform: rotate(-6deg) scale(1.08); }
 .sk-auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--sk-muted); font-size: .8125rem; font-weight: 700; text-transform: uppercase; }
 .sk-auth-divider::before, .sk-auth-divider::after { content: ""; flex: 1; border-top: 1px solid var(--sk-soft-line); }
 .sk-auth-card .sk-btn--block { box-sizing: border-box; }
-.sk-auth-card .sk-btn--block + .sk-btn--block, .sk-auth-card .sk-btn--block + form .sk-btn--block { margin-top: 10px; }
-.sk-phone-field { display: flex; align-items: center; gap: 8px; }
-.sk-phone-field input { flex: 1; min-width: 0; }
 .sk-google-btn { gap: 10px; border: 2px solid var(--sk-line); background: var(--sk-surface); color: var(--sk-ink); }
 
 /* Select arrows */

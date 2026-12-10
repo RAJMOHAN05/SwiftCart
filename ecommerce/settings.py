@@ -124,8 +124,8 @@ LOGOUT_REDIRECT_URL = "store:home"
 LOGIN_URL = "login"
 
 AUTHENTICATION_BACKENDS = [
-    # Email or mobile number + password (old usernames still work too).
-    "accounts.backends.EmailOrPhoneBackend",
+    # Email + password (old usernames still work too).
+    "accounts.backends.EmailBackend",
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
@@ -152,36 +152,6 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 SOCIALACCOUNT_ADAPTER = "accounts.adapters.SocialAccountAdapter"
 ACCOUNT_EMAIL_VERIFICATION = "none"
-
-# Mobile number login with a one-time SMS code.
-# Firebase Phone Auth sends the SMS; its web config values are public (they ship to the
-# browser), the security comes from Firebase's authorized domains and reCAPTCHA.
-FIREBASE_API_KEY = os.getenv("FIREBASE_API_KEY", "")
-FIREBASE_AUTH_DOMAIN = os.getenv("FIREBASE_AUTH_DOMAIN", "")
-FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "")
-FIREBASE_JS_VERSION = os.getenv("FIREBASE_JS_VERSION", "13.5.0")
-_firebase_ready = bool(FIREBASE_API_KEY and FIREBASE_AUTH_DOMAIN and FIREBASE_PROJECT_ID)
-# textbee.dev (free): sends the OTP as a normal SMS from your own Android phone.
-TEXTBEE_API_KEY = os.getenv("TEXTBEE_API_KEY", "")
-TEXTBEE_DEVICE_ID = os.getenv("TEXTBEE_DEVICE_ID", "")
-# Caps that protect the free SMS quota (textbee free plan: 50/day, 300/month).
-PHONE_OTP_DAILY_LIMIT = int(os.getenv("PHONE_OTP_DAILY_LIMIT", "45"))
-PHONE_OTP_MAX_PER_IP_HOUR = int(os.getenv("PHONE_OTP_MAX_PER_IP_HOUR", "10"))
-# "textbee", "firebase", "console" (code printed in the terminal, local testing only) or "off".
-# An empty value (e.g. "PHONE_OTP_PROVIDER=" in .env) means automatic.
-PHONE_OTP_PROVIDER = os.getenv("PHONE_OTP_PROVIDER", "").strip().lower() or (
-    "textbee" if TEXTBEE_API_KEY
-    else "firebase" if _firebase_ready
-    else ("console" if DEBUG else "off")
-)
-if PHONE_OTP_PROVIDER == "console" and not DEBUG and "test" not in sys.argv:
-    PHONE_OTP_PROVIDER = "off"  # never print login codes on the live site
-if PHONE_OTP_PROVIDER == "firebase" and not _firebase_ready:
-    PHONE_OTP_PROVIDER = "off"
-if PHONE_OTP_PROVIDER == "textbee" and not TEXTBEE_API_KEY:
-    PHONE_OTP_PROVIDER = "off"
-if PHONE_OTP_PROVIDER not in {"firebase", "console", "textbee"}:
-    PHONE_OTP_PROVIDER = ""
 
 # Password reset links stay valid for 2 hours.
 PASSWORD_RESET_TIMEOUT = 2 * 60 * 60
