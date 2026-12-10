@@ -404,3 +404,43 @@ class DesignSystemTests(TestCase):
         Review.objects.create(product=self.product, user=user, rating=4, title="Nice", comment="Good sound.")
         response = self.client.get(self.product.get_absolute_url())
         self.assertContains(response, "sk-big-rating")
+
+
+class PrepareLiveSiteTests(TestCase):
+    def run_command(self, **env):
+        from io import StringIO
+        from unittest import mock
+        from django.core.management import call_command
+
+        with mock.patch.dict("os.environ", env, clear=False):
+            call_command("prepare_live_site", stdout=StringIO())
+
+    def test_seeds_empty_store_and_creates_admin_once(self):
+        from django.contrib.auth import get_user_model
+
+        env = {"DJANGO_SUPERUSER_EMAIL": "Owner@Example.com", "DJANGO_SUPERUSER_PASSWORD": "S3cure-pass-123"}
+        self.run_command(**env)
+        self.assertTrue(Product.objects.exists())
+        admin = get_user_model().objects.get(email="owner@example.com")
+        self.assertTrue(admin.is_superuser and admin.is_staff)
+        self.assertTrue(admin.check_password("S3cure-pass-123"))
+
+        # Second deploy: no duplicate admin, and admin edits to products are kept.
+        product = Product.objects.first()
+        product.name = "Edited by admin"
+        product.save()
+        self.run_command(**env)
+        self.assertEqual(get_user_model().objects.filter(is_superuser=True).count(), 1)
+        product.refresh_from_db()
+        self.assertEqual(product.name, "Edited by admin")
+
+    def test_skips_admin_without_env(self):
+        from django.contrib.auth import get_user_model
+        import os
+        from unittest import mock
+
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DJANGO_SUPERUSER_EMAIL", None)
+            os.environ.pop("DJANGO_SUPERUSER_PASSWORD", None)
+            self.run_command()
+        self.assertFalse(get_user_model().objects.filter(is_superuser=True).exists())
