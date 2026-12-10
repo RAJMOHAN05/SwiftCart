@@ -1,5 +1,5 @@
 from django import forms
-from accounts.validators import GMAIL_ATTRS, PHONE_ATTRS, PIN_ATTRS
+from accounts.validators import EMAIL_ATTRS, PHONE_ATTRS, PIN_ATTRS
 from .models import Order
 
 class OrderCreateForm(forms.ModelForm):
@@ -11,7 +11,7 @@ class OrderCreateForm(forms.ModelForm):
         ]
         widgets = {
             "address": forms.TextInput(attrs={"placeholder": "House number, street and area"}),
-            "email": forms.EmailInput(attrs=GMAIL_ATTRS),
+            "email": forms.EmailInput(attrs=EMAIL_ATTRS),
             "phone": forms.TextInput(attrs=PHONE_ATTRS),
             "postal_code": forms.TextInput(attrs=PIN_ATTRS),
             "payment_method": forms.RadioSelect(),

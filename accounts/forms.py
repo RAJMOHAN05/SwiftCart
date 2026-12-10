@@ -3,13 +3,12 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
 from .models import Address
-from .validators import GMAIL_ATTRS, PHONE_ATTRS, PIN_ATTRS, gmail_validator
+from .validators import EMAIL_ATTRS, PHONE_ATTRS, PIN_ATTRS
 
 class RegisterForm(UserCreationForm):
     email = forms.EmailField(
-        validators=[gmail_validator],
-        widget=forms.EmailInput(attrs=GMAIL_ATTRS),
-        help_text="Use your Gmail address (ends in @gmail.com).",
+        widget=forms.EmailInput(attrs=EMAIL_ATTRS),
+        help_text="Use any email address you check, e.g. Gmail, Outlook or Yahoo.",
     )
 
     class Meta:
