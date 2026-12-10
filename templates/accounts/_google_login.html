@@ -1,5 +1,5 @@
 {% load socialaccount %}
 {% if google_login_enabled %}
-<div class="sk-auth-divider"><span>or</span></div>
+{% if not hide_divider %}<div class="sk-auth-divider"><span>or</span></div>{% endif %}
 <form method="post" action="{% provider_login_url 'google' %}">{% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="sk-btn sk-btn--lg sk-btn--block sk-google-btn" type="submit"><i class="bi bi-google"></i> Continue with Google</button></form>
 {% endif %}

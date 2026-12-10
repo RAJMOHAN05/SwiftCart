@@ -51,3 +51,16 @@ class Address(models.Model):
             "city": self.city,
             "postal_code": self.postal_code,
         }
+
+
+class Profile(models.Model):
+    """Extra login details for a user. The phone is stored only after an OTP proves it."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, related_name="profile", on_delete=models.CASCADE)
+    phone = models.CharField(
+        "mobile number", max_length=10, unique=True, null=True, blank=True, validators=[phone_validator]
+    )
+    phone_verified_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user} ({self.phone or 'no mobile'})"

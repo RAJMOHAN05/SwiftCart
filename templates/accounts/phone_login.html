@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{% if linking %}Add mobile number{% else %}Log in with mobile{% endif %} | SwiftCart{% endblock %}
+{% block content %}
+<section class="sk-container sk-auth">
+    <div class="sk-auth-copy">
+        <span class="sk-sticker">{% if linking %}Faster log in{% else %}No password needed{% endif %}</span>
+        <h1 class="sk-h1">{% if linking %}Add your<br><em style="font-style: normal; color: var(--sk-accent)">mobile number.</em>{% else %}Log in with<br><em style="font-style: normal; color: var(--sk-accent)">your mobile.</em>{% endif %}</h1>
+        <p>{% if linking %}Verify your number once, then log in with an SMS code or with the number and your password.{% else %}Enter your number, type the 6-digit code we SMS you, and you’re in. New here? Your account is created automatically.{% endif %}</p>
+    </div>
+    <div class="sk-card sk-auth-card">
+        <div data-phone-step="number">
+            <h2>Mobile number</h2>
+            <p>We’ll send a one-time code by SMS.</p>
+            <form method="post" id="phoneForm" novalidate>{% csrf_token %}
+                {{ form.non_field_errors }}
+                <p><label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                    <span class="sk-phone-field"><strong aria-hidden="true">+91</strong>{{ form.phone }}</span>
+                    {{ form.phone.errors }}<span class="helptext">{{ form.phone.help_text }}</span></p>
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                <p class="errorlist" data-phone-error hidden></p>
+                <button class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" type="submit" id="sendOtpBtn">Send code</button>
+            </form>
+        </div>
+        {% if otp_provider == "firebase" %}
+        <div data-phone-step="code" hidden>
+            <h2>Enter the code</h2>
+            <p>Sent to <strong data-phone-target></strong>. <a class="sk-link" href="{% url 'accounts:phone_login' %}">Change number</a></p>
+            <form id="otpForm" novalidate>
+                <p><label for="id_code">{{ otp_form.code.label }}</label>{{ otp_form.code }}</p>
+                <p class="errorlist" data-otp-error hidden></p>
+                <button class="sk-btn sk-btn--accent sk-btn--lg sk-btn--block" type="submit" id="verifyOtpBtn">Verify and continue</button>
+            </form>
+            <span class="sk-auth-foot">Didn’t get it? Wait 30 seconds, then <a href="{% url 'accounts:phone_login' %}">send a new code</a>.</span>
+        </div>
+        <div id="recaptcha-container"></div>
+        {% endif %}
+        {% if not linking %}<span class="sk-auth-foot">Prefer email? <a href="{% url 'login' %}">Log in with email</a></span>{% else %}<span class="sk-auth-foot"><a href="{% url 'accounts:dashboard' %}">Back to my account</a></span>{% endif %}
+    </div>
+</section>
+{% if otp_provider == "firebase" %}
+{{ firebase_config|json_script:"firebase-config" }}
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/{{ firebase_js_version }}/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/{{ firebase_js_version }}/firebase-auth.js";
+
+const auth = getAuth(initializeApp(JSON.parse(document.getElementById("firebase-config").textContent)));
+auth.languageCode = "en";
+const csrf = document.querySelector("#phoneForm [name=csrfmiddlewaretoken]").value;
+const next = document.querySelector("#phoneForm [name=next]")?.value || "";
+const numberStep = document.querySelector('[data-phone-step="number"]');
+const codeStep = document.querySelector('[data-phone-step="code"]');
+const phoneError = document.querySelector("[data-phone-error]");
+const otpError = document.querySelector("[data-otp-error]");
+const sendBtn = document.getElementById("sendOtpBtn");
+const verifyBtn = document.getElementById("verifyOtpBtn");
+let verifier = null;
+let confirmation = null;
+
+function show(el, message) { el.textContent = message; el.hidden = !message; }
+function friendly(error) {
+    const code = (error && error.code) || "";
+    if (code.includes("invalid-phone-number")) return "That mobile number doesn’t look right.";
+    if (code.includes("too-many-requests") || code.includes("quota")) return "Too many tries. Please wait a while and try again.";
+    if (code.includes("invalid-verification-code")) return "That code is not right. Please check the SMS and try again.";
+    if (code.includes("code-expired")) return "That code has expired. Please ask for a new one.";
+    if (code.includes("unauthorized-domain") || code.includes("captcha")) return "Phone login isn’t set up for this website address yet. Please use email for now.";
+    if (code.includes("billing")) return "SMS sending is not enabled for this store yet. Please use email for now.";
+    return "Something went wrong. Please try again.";
+}
+
+document.getElementById("phoneForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    show(phoneError, "");
+    const digits = document.getElementById("id_phone").value.replace(/\D/g, "").replace(/^(91|0)(?=[6-9]\d{9}$)/, "");
+    if (!/^[6-9]\d{9}$/.test(digits)) { show(phoneError, "Enter a 10-digit mobile number, e.g. 9876543210."); return; }
+    sendBtn.disabled = true; sendBtn.textContent = "Sending…";
+    try {
+        verifier = verifier || new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
+        confirmation = await signInWithPhoneNumber(auth, "+91" + digits, verifier);
+        document.querySelector("[data-phone-target]").textContent = "+91 " + digits;
+        numberStep.hidden = true; codeStep.hidden = false;
+        document.getElementById("id_code").focus();
+    } catch (error) {
+        console.warn("SwiftCart phone login:", error);
+        show(phoneError, friendly(error));
+        if (verifier) { verifier.clear(); verifier = null; document.getElementById("recaptcha-container").innerHTML = ""; }
+    } finally {
+        sendBtn.disabled = false; sendBtn.textContent = "Send code";
+    }
+});
+
+document.getElementById("otpForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    show(otpError, "");
+    const code = document.getElementById("id_code").value.replace(/\D/g, "");
+    if (code.length !== 6) { show(otpError, "Enter the 6-digit code from the SMS."); return; }
+    verifyBtn.disabled = true; verifyBtn.textContent = "Checking…";
+    try {
+        const result = await confirmation.confirm(code);
+        const body = new URLSearchParams({ id_token: await result.user.getIdToken(), next });
+        const response = await fetch("{% url 'accounts:phone_firebase' %}", {
+            method: "POST", body, credentials: "same-origin",
+            headers: { "X-CSRFToken": csrf },
+        });
+        const data = await response.json();
+        await signOut(auth);  // SwiftCart keeps its own login session from here on
+        if (data.ok) { window.location.assign(data.redirect); return; }
+        show(otpError, data.error || "We could not log you in. Please try again.");
+    } catch (error) {
+        console.warn("SwiftCart phone login:", error);
+        show(otpError, friendly(error));
+    } finally {
+        verifyBtn.disabled = false; verifyBtn.textContent = "Verify and continue";
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

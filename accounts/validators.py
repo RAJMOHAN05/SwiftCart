@@ -29,3 +29,4 @@ EMAIL_ATTRS = {
     "placeholder": "you@example.com", "autocomplete": "email",
     "title": "Enter a valid email address",
 }
+NAME_ATTRS = {"placeholder": "Your name", "autocomplete": "name"}

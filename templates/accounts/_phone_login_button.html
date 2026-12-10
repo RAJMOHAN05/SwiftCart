@@ -1,0 +1,3 @@
+{% if phone_login_enabled %}
+<a class="sk-btn sk-btn--lg sk-btn--block" href="{% url 'accounts:phone_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}"><i class="bi bi-phone"></i> {{ phone_button_label|default:"Log in with mobile OTP" }}</a>
+{% endif %}

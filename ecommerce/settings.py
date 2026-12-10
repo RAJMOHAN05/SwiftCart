@@ -124,7 +124,8 @@ LOGOUT_REDIRECT_URL = "store:home"
 LOGIN_URL = "login"
 
 AUTHENTICATION_BACKENDS = [
-    "django.contrib.auth.backends.ModelBackend",
+    # Email or mobile number + password (old usernames still work too).
+    "accounts.backends.EmailOrPhoneBackend",
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
@@ -151,6 +152,28 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 SOCIALACCOUNT_ADAPTER = "accounts.adapters.SocialAccountAdapter"
 ACCOUNT_EMAIL_VERIFICATION = "none"
+
+# Mobile number login with a one-time SMS code.
+# Firebase Phone Auth sends the SMS; its web config values are public (they ship to the
+# browser), the security comes from Firebase's authorized domains and reCAPTCHA.
+FIREBASE_API_KEY = os.getenv("FIREBASE_API_KEY", "")
+FIREBASE_AUTH_DOMAIN = os.getenv("FIREBASE_AUTH_DOMAIN", "")
+FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "")
+FIREBASE_JS_VERSION = os.getenv("FIREBASE_JS_VERSION", "13.5.0")
+_firebase_ready = bool(FIREBASE_API_KEY and FIREBASE_AUTH_DOMAIN and FIREBASE_PROJECT_ID)
+# "firebase", "console" (code printed in the terminal, local testing only) or "off".
+PHONE_OTP_PROVIDER = os.getenv(
+    "PHONE_OTP_PROVIDER", "firebase" if _firebase_ready else ("console" if DEBUG else "off")
+).strip().lower()
+if PHONE_OTP_PROVIDER == "console" and not DEBUG and "test" not in sys.argv:
+    PHONE_OTP_PROVIDER = "off"  # never print login codes on the live site
+if PHONE_OTP_PROVIDER == "firebase" and not _firebase_ready:
+    PHONE_OTP_PROVIDER = "off"
+if PHONE_OTP_PROVIDER not in {"firebase", "console"}:
+    PHONE_OTP_PROVIDER = ""
+
+# Password reset links stay valid for 2 hours.
+PASSWORD_RESET_TIMEOUT = 2 * 60 * 60
 
 CART_SESSION_ID = "cart"
 CART_COUPON_ID = "coupon_id"
@@ -181,6 +204,8 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 # Emails are sent during the request, so an unreachable SMTP server must not hang checkout.
 EMAIL_TIMEOUT = 10
+# Brevo HTTPS email API (EMAIL_BACKEND=accounts.email_backends.BrevoEmailBackend).
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
 SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "support@swiftcart.local")
 SITE_URL = os.getenv("SITE_URL") or os.getenv("RENDER_EXTERNAL_URL", "http://127.0.0.1:8000")
 UPI_ID = os.getenv("UPI_ID", "mohan.403@superyes")

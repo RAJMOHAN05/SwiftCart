@@ -3,20 +3,29 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.conf import settings
+from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, DecimalField, F, Sum
 from django.db.models.functions import TruncDate
-from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.db import transaction
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render, resolve_url
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.views.decorators.http import require_POST
 
 from orders.models import Order, OrderItem
 from store.models import Product
 
-from .forms import AddressForm, RegisterForm
-from .models import Address
+from . import phone as phone_otp
+from .forms import AddressForm, OTPForm, PhoneForm, RegisterForm, unique_username
+from .models import Address, Profile
+
+User = get_user_model()
+AUTH_BACKEND = "accounts.backends.EmailOrPhoneBackend"
 
 
 def register(request):
@@ -26,12 +35,136 @@ def register(request):
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Account created successfully. Please log in.")
-            return redirect("login")
+            user = form.save()
+            login(request, user, backend=AUTH_BACKEND)
+            messages.success(request, "Welcome to SwiftCart! Your account is ready.")
+            return redirect("accounts:dashboard")
     else:
         form = RegisterForm()
     return render(request, "accounts/register.html", {"form": form})
+
+
+# --- mobile number + OTP login ----------------------------------------------------------
+
+def _safe_next(request, fallback="accounts:dashboard"):
+    target = request.POST.get("next") or request.GET.get("next") or ""
+    if target and url_has_allowed_host_and_scheme(
+        target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return target
+    return resolve_url(fallback)
+
+
+def _finish_phone_login(request, phone):
+    """Log in (or sign up) the owner of a verified ``phone``, or link it to the current user.
+
+    Returns ``(redirect_url, error)``.
+    """
+    owner = Profile.objects.filter(phone=phone).select_related("user").first()
+
+    if request.user.is_authenticated:
+        if owner and owner.user_id != request.user.id:
+            return None, "This mobile number is already linked to another SwiftCart account."
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        profile.phone = phone
+        profile.phone_verified_at = timezone.now()
+        profile.save(update_fields=["phone", "phone_verified_at"])
+        messages.success(request, f"Mobile number +91 {phone} is now linked. You can log in with it.")
+        return _safe_next(request), None
+
+    if owner:
+        user = owner.user
+        if not user.is_active:
+            return None, "This account is disabled. Please contact support."
+        Profile.objects.filter(pk=owner.pk).update(phone_verified_at=timezone.now())
+        messages.success(request, "You are logged in.")
+    else:
+        with transaction.atomic():
+            user = User(username=unique_username(f"+91{phone}"))
+            user.set_unusable_password()
+            user.save()
+            Profile.objects.create(user=user, phone=phone, phone_verified_at=timezone.now())
+        messages.success(request, "Welcome to SwiftCart! Your account is ready.")
+    login(request, user, backend=AUTH_BACKEND)
+    return _safe_next(request), None
+
+
+def _phone_context(request, **extra):
+    return {
+        "otp_provider": phone_otp.provider(),
+        "next": request.POST.get("next") or request.GET.get("next") or "",
+        "linking": request.user.is_authenticated,
+        **extra,
+    }
+
+
+def phone_login(request):
+    """Step 1: ask for the mobile number and send the code."""
+    provider = phone_otp.provider()
+    if not provider:
+        messages.info(request, "Mobile number login is not switched on yet. Please use email.")
+        return redirect("login")
+
+    form = PhoneForm(request.POST or None)
+    if provider == "console" and request.method == "POST" and form.is_valid():
+        ok, note = phone_otp.start_console_otp(request, form.cleaned_data["phone"])
+        if ok:
+            messages.info(request, note)
+            url = reverse("accounts:phone_verify")
+            nxt = request.POST.get("next")
+            return redirect(f"{url}?{urlencode({'next': nxt})}" if nxt else url)
+        form.add_error(None, note)
+    return render(request, "accounts/phone_login.html", _phone_context(
+        request,
+        form=form,
+        otp_form=OTPForm(),
+        firebase_config={
+            "apiKey": settings.FIREBASE_API_KEY,
+            "authDomain": settings.FIREBASE_AUTH_DOMAIN,
+            "projectId": settings.FIREBASE_PROJECT_ID,
+        },
+        firebase_js_version=settings.FIREBASE_JS_VERSION,
+    ))
+
+
+def phone_verify(request):
+    """Step 2 for the console provider: check the code the user typed."""
+    if phone_otp.provider() != "console":
+        return redirect("accounts:phone_login")
+    phone = phone_otp.pending_phone(request)
+    if not phone:
+        messages.info(request, "Please enter your mobile number to get a code.")
+        return redirect("accounts:phone_login")
+
+    form = OTPForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        verified, error = phone_otp.check_console_otp(request, form.cleaned_data["code"])
+        if verified:
+            target, error = _finish_phone_login(request, verified)
+            if target:
+                return redirect(target)
+            messages.error(request, error)
+            return redirect("accounts:phone_login")
+        if not phone_otp.pending_phone(request):
+            messages.error(request, error)
+            return redirect("accounts:phone_login")
+        form.add_error("code", error)
+    return render(request, "accounts/phone_verify.html", _phone_context(request, form=form, phone=phone))
+
+
+@require_POST
+def phone_firebase(request):
+    """Step 2 for Firebase: the browser posts the ID token after Firebase checked the code."""
+    if phone_otp.provider() != "firebase":
+        return JsonResponse({"ok": False, "error": "Firebase login is not configured."}, status=400)
+    try:
+        phone = phone_otp.verify_firebase_token(request.POST.get("id_token", ""))
+    except phone_otp.FirebaseTokenError as exc:
+        return JsonResponse({"ok": False, "error": str(exc)}, status=400)
+    target, error = _finish_phone_login(request, phone)
+    if error:
+        return JsonResponse({"ok": False, "error": error}, status=400)
+    return JsonResponse({"ok": True, "redirect": target})
 
 
 @login_required

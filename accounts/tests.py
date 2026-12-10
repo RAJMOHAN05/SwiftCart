@@ -178,7 +178,7 @@ class InputRuleTests(TestCase):
                 self.assertIn("email", OrderCreateForm({**data, "email": email}).errors)
 
     def test_register_accepts_any_valid_unique_email(self):
-        data = {"username": "newbie", "password1": "Strong-Pass-123", "password2": "Strong-Pass-123"}
+        data = {"full_name": "Newbie Shopper", "password1": "Strong-Pass-123", "password2": "Strong-Pass-123"}
         self.assertIn("email", RegisterForm({**data, "email": ""}).errors)
         self.assertIn("email", RegisterForm({**data, "email": "not-an-email"}).errors)
         for email in ["newbie@gmail.com", "newbie@outlook.com", "newbie@yahoo.com", "newbie@company.com"]:
